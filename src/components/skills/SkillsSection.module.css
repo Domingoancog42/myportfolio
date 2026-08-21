@@ -1,0 +1,100 @@
+/* ==========================================================================
+   02 - Practice
+   ========================================================================== */
+
+.logoMarquee {
+  position: relative;
+}
+
+.logoViewport {
+  overflow: hidden;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+.logoTrack {
+  display: flex;
+  width: max-content;
+  animation: logo-marquee 28s linear infinite;
+}
+
+.logoMarquee:hover .logoTrack {
+  animation-play-state: paused;
+}
+
+.logoGroup {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  padding-right: var(--space-4);
+}
+
+.logoItem {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(4.75rem, 10vw, 7rem);
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  transition: border-color var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+.logoItem:hover {
+  border-color: var(--accent-line);
+  background: var(--card-hover);
+  transform: translateY(-3px);
+}
+
+.logoImage {
+  width: clamp(2.35rem, 5vw, 3.75rem);
+  height: clamp(2.35rem, 5vw, 3.75rem);
+  object-fit: contain;
+}
+
+:global([data-theme='dark']) .logoItem {
+  background: #fdfbf6;
+}
+
+@keyframes logo-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoViewport {
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .logoTrack {
+    width: auto;
+    animation: none;
+  }
+
+  .logoGroup {
+    flex-wrap: wrap;
+  }
+
+  .logoGroup[aria-hidden='true'] {
+    display: none;
+  }
+}

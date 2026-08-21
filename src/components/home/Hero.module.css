@@ -1,0 +1,426 @@
+/* ==========================================================================
+   Masthead
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Fills the window minus the bar, but never gets so short on a landscape
+     phone that the name and the colophon collide. */
+  min-height: max(640px, calc(100vh - var(--nav-height)));
+  min-height: max(640px, calc(100svh - var(--nav-height)));
+  /* The generous bottom padding is the band the scroll cue lives in. Without
+     it the cue lands on top of whatever the copy ends with. */
+  padding: var(--space-16) 0 var(--space-20);
+}
+
+/* Positioned so the scroll cue anchors to the *content* column rather than to
+   the section — on a wide screen the section spans the window and the cue
+   would otherwise sit far out in the left gutter. */
+.inner {
+  position: relative;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Head — folio and status, on one rule
+   -------------------------------------------------------------------------- */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: clamp(var(--space-8), 5vw, var(--space-16));
+}
+
+.folio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.folioRule {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--success);
+  animation: pulse-dot 2.8s var(--ease-out) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   The name
+
+   The single largest thing on the page, and the reason the display face is
+   here. `opsz 144` is what thins the hairlines and sharpens the serifs at this
+   size; without it Fraunces sets like a text face blown up. Negative tracking
+   closes the gaps that open up at display size.
+   -------------------------------------------------------------------------- */
+
+.nameStage {
+  display: grid;
+  align-items: end;
+  gap: var(--space-6);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--display-axes);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--foreground-strong);
+}
+
+/* One clipping context per line, so the mask reveal uncovers them in sequence
+   rather than wiping the whole block at once. `overflow: hidden` here would
+   crop the descenders — the reveal handles its own clip. */
+.nameLine {
+  display: block;
+}
+
+.nameInk {
+  display: inline-block;
+}
+
+.portrait {
+  position: relative;
+  justify-self: end;
+  width: clamp(9.5rem, 42vw, 14rem);
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  box-shadow: var(--shadow-md);
+  isolation: isolate;
+}
+
+.portrait::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  z-index: 3;
+  border: 1px solid rgba(250, 248, 243, 0.42);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.portraitImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.001);
+  transition: transform var(--duration-slow) var(--ease-editorial),
+    filter var(--duration) var(--ease-out);
+}
+
+.portraitPixels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.pixelTile {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  background-image: var(--portrait-hover);
+  background-repeat: no-repeat;
+  background-size: 1200% 1000%;
+  opacity: 0;
+  filter: blur(5px);
+  transform: scale(0.16);
+  transition: opacity 90ms linear, transform 380ms steps(5, end),
+    filter var(--duration) steps(3, end);
+  transition-delay: 0ms;
+  will-change: opacity, transform, filter;
+}
+
+.portrait:hover .portraitImage,
+.portrait:active .portraitImage {
+  filter: saturate(0.74) contrast(0.95);
+  transform: scale(1.025);
+}
+
+.portrait:hover .pixelTile,
+.portrait:active .pixelTile {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  transition-delay: var(--tile-delay);
+}
+
+/* The second line is indented into the measure, which is what makes the block
+   read as set copy rather than a centred title. Kept in `em` so it scales with
+   the type rather than drifting at large viewports. */
+.nameLine:nth-child(2) .nameInk {
+  margin-left: 0.14em;
+}
+
+@media (min-width: 900px) {
+  .nameStage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(var(--space-8), 6vw, var(--space-16));
+  }
+
+  .portrait {
+    width: clamp(13rem, 21vw, 18.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portraitImage,
+  .pixelTile {
+    transition: none;
+  }
+
+  .portrait:hover .pixelTile,
+  .portrait:active .pixelTile {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.rule {
+  height: 1px;
+  margin: clamp(var(--space-8), 4vw, var(--space-12)) 0 var(--space-8);
+  background: var(--border-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Body — standfirst and colophon, side by side
+
+   A 12-column grid with the copy on 7 and the colophon on the last 4, leaving
+   one empty column between them. The gap is the point: it is what separates
+   the two as columns of a page rather than two halves of a flex row.
+   -------------------------------------------------------------------------- */
+
+.body {
+  display: grid;
+  gap: var(--space-10);
+}
+
+@media (min-width: 860px) {
+  .body {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .lede {
+    grid-column: 1 / span 7;
+  }
+
+  .colophon {
+    grid-column: 9 / span 4;
+  }
+}
+
+.lede {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--foreground-strong);
+}
+
+.sep {
+  color: var(--accent);
+}
+
+.intro {
+  max-width: 52ch;
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  color: var(--secondary);
+  /* Old-style figures in running prose: they sit on the baseline like
+     lowercase letters instead of standing up like small capitals. */
+  font-variant-numeric: oldstyle-nums;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent-line);
+}
+
+/* --------------------------------------------------------------------------
+   Colophon
+
+   Label above value, hung off a hairline. Reads as a specimen sheet — the
+   detail that makes the page feel printed rather than laid out.
+   -------------------------------------------------------------------------- */
+
+.colophon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 860px) {
+  .colophon {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.factLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.factValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 24, 'SOFT' 30, 'WONK' 0;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+  color: var(--foreground-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Scroll cue
+
+   Hidden below 860px: on a phone the page is obviously scrollable and the cue
+   just crowds the fold.
+   -------------------------------------------------------------------------- */
+
+.cueRow {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .cueRow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--space-8);
+    display: block;
+  }
+
+  .cue {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+.cueLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cueTrack {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 44px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+/* A single mark falling down the track and fading out at the end of its run —
+   a hint that repeats, rather than a metronome that ticks. */
+.cueDot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--accent);
+  animation: cue-fall 2.6s var(--ease-out) infinite;
+}

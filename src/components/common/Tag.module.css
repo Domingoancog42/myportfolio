@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Tag — technology labels and markers.
+   --------------------------------------------------------------------------
+   Set as a hairline-underlined mono label rather than a filled chip. A page
+   with a dozen filled pills on it reads as a dashboard; the same dozen labels
+   hung under rules read as an index.
+   ========================================================================== */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--secondary);
+  transition: color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.accent {
+  color: var(--accent);
+  border-bottom-color: var(--accent-line);
+}
+
+/*
+ * Warning — the "this is still template copy" marker.
+ *
+ * The one place in the design that gets a filled block, on purpose: it has to
+ * be impossible to miss while editing and impossible to mistake for content.
+ */
+.warning {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--warning);
+  border-bottom-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}

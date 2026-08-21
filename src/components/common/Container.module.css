@@ -1,0 +1,10 @@
+/* Centres content at the shared measure and applies the page gutter. Every
+   section's content sits inside one of these, so the left edge of the type
+   runs unbroken down the whole page. */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-left: var(--container-pad);
+  padding-right: var(--container-pad);
+}

@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Project card
+   --------------------------------------------------------------------------
+   A plate with a caption under it, the way a figure is set in a book. No box,
+   no fill, no shadow — the image provides the mass and a hairline provides the
+   edge. Hover belongs to the plate: the image lifts slightly inside its frame
+   while the frame itself stays put, which reads as the picture being examined
+   rather than the card being poked.
+   ========================================================================== */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Plate
+   -------------------------------------------------------------------------- */
+
+.media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  background: var(--card);
+  transition: border-color var(--duration) var(--ease-out);
+}
+
+.card:hover .media {
+  border-color: var(--border-strong);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01);
+  transition: transform 700ms var(--ease-editorial), filter 700ms var(--ease-editorial);
+  /* Desaturated at rest so the grid reads as one set of plates rather than a
+     patchwork of unrelated screenshots; full colour on approach. */
+  filter: saturate(0.65) contrast(1.02);
+}
+
+.card:hover .image {
+  transform: scale(1.045);
+  filter: saturate(1) contrast(1);
+}
+
+/* --------------------------------------------------------------------------
+   Caption
+   -------------------------------------------------------------------------- */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+}
+
+/* Category and year on one rule, running-head style. */
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.category {
+  color: var(--accent);
+}
+
+.year {
+  color: var(--muted);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 48, 'SOFT' 20, 'WONK' 1;
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground-strong);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.card:hover .title {
+  color: var(--accent);
+}
+
+.tagline {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+}
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+
+   Pushed to the bottom with `margin-top: auto` so the details link sits on the
+   same line across a row of cards regardless of how long each tagline runs.
+   -------------------------------------------------------------------------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+.detailsButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 3px;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--foreground-strong);
+  transition: color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.detailsButton:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.detailsIcon {
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.detailsButton:hover .detailsIcon {
+  transform: translateX(3px);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.iconLink {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.iconLink:hover {
+  color: var(--accent);
+}

@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Masthead
+   ========================================================================== */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  /* Transparent at rest: the contour field runs right up under the wordmark,
+     which is what stops the bar reading as a separate chrome slab bolted on
+     top of the page. */
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out),
+    backdrop-filter var(--duration) var(--ease-out);
+}
+
+/*
+ * Scrolled state.
+ *
+ * The bar gains a wash of the page colour and its rule, and nothing else — no
+ * shadow, no lift. The blur is what keeps the contours legible behind the type
+ * without having to make the wash opaque; `color-mix` keeps the wash in step
+ * with the theme automatically.
+ */
+.scrolled {
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  border-bottom-color: var(--border);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* Older engines without backdrop-filter get an opaque bar instead of an
+   unreadable transparent one. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .scrolled {
+    background: var(--background);
+  }
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: var(--nav-height);
+  transition: height var(--duration) var(--ease-out);
+}
+
+.scrolled .inner {
+  height: var(--nav-height-compact);
+}
+
+/* --------------------------------------------------------------------------
+   Wordmark
+   -------------------------------------------------------------------------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The monogram sits in a hairline box — a printer's mark, not a logo. Its
+   letters are the display face so it reads as set type rather than a badge. */
+.monogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 14, 'SOFT' 0, 'WONK' 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--foreground-strong);
+  transition: border-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.brand:hover .monogram {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 28, 'SOFT' 20, 'WONK' 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brandRole {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The role line is the first thing to go when the bar is tight — the name and
+   the index matter more. */
+@media (max-width: 560px) {
+  .brandRole {
+    display: none;
+  }
+
+  .brandName {
+    font-size: var(--text-md);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Index
+   -------------------------------------------------------------------------- */
+
+.desktopNav {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .desktopNav {
+    display: block;
+  }
+}
+
+.desktopList {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+}
+
+.desktopLink {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-bottom: 3px;
+  color: var(--secondary);
+  transition: color var(--duration) var(--ease-out);
+}
+
+/* The folio is set small and raised, the way a footnote marker is. It is the
+   detail that makes the nav read as an index rather than a menu. */
+.linkFolio {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  transform: translateY(-0.55em);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.linkLabel {
+  font-size: var(--text-base);
+  letter-spacing: 0.005em;
+}
+
+/*
+ * The underline is a hairline that draws out from the left on hover and stays
+ * for the active entry. Drawn with a scaled pseudo-element rather than
+ * `text-decoration`, so it sits on a consistent baseline across entries and
+ * animates without relayout.
+ */
+.desktopLink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.desktopLink:hover {
+  color: var(--foreground-strong);
+}
+
+.desktopLink:hover::after {
+  transform: scaleX(1);
+}
+
+.desktopLink.active {
+  color: var(--accent);
+}
+
+.desktopLink.active .linkFolio {
+  color: var(--accent);
+}
+
+.desktopLink.active::after {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   Controls
+   -------------------------------------------------------------------------- */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.iconButton:hover {
+  color: var(--accent);
+}
+
+.menuButton {
+  display: grid;
+}
+
+@media (min-width: 900px) {
+  .menuButton {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile menu
+   -------------------------------------------------------------------------- */
+
+.mobileMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: var(--space-4) 0 var(--space-8);
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--container-pad);
+}
+
+.mobileLink {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 40, 'SOFT' 20, 'WONK' 1;
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground-strong);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.mobileFolio {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  min-width: 2.2em;
+}
+
+.mobileLink.active,
+.mobileLink:hover {
+  color: var(--accent);
+}
+
+.mobileLink.active .mobileFolio {
+  color: var(--accent);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--scrim);
+}
+
+@media (min-width: 900px) {
+  .scrim {
+    display: none;
+  }
+}

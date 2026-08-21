@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Design tokens — "Atelier"
+   --------------------------------------------------------------------------
+   The site is set like a printed monograph: warm paper, dark ink, one ember
+   accent, hairline rules instead of boxes, and a high-contrast serif carrying
+   the display type. Three rules govern this file:
+
+   1. Neutrals are warm, never grey. Every neutral below is mixed toward the
+      paper hue (a low-saturation ochre). A pure #888 dropped into this palette
+      reads as a dead pixel next to it.
+   2. Colour is scarce. One accent, used for emphasis and state — not for
+      decoration. If something needs to stand out, try weight, size or space
+      before reaching for the ember.
+   3. Rules, not borders. Separation is a 1px hairline in --border. Cards do
+      not get drop shadows in the light theme; they get a rule and a change of
+      ground.
+
+   Names are shared with the previous palette on purpose, so any stylesheet
+   that has not been re-authored still resolves to the new system.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Surfaces & text ----------------------------------------------------
+     Paper is #f2efe7 — a warm bone. --card sits *lighter* than the page so
+     content blocks read as pasted-on stock, and --background-subtle sits
+     darker, for the alternating section grounds. */
+  --background: #f2efe7;
+  --background-subtle: #ebe7dc;
+  --card: #faf8f3;
+  --card-hover: #ffffff;
+  --foreground: #17140f;
+  --foreground-strong: #0a0806;
+  --secondary: #4a443b;
+  --muted: #7d7568;
+  --border: #ddd6c8;
+  --border-strong: #c6bdab;
+
+  /* --- Accent -------------------------------------------------------------
+     Ember: a burnt sienna that reads as printer's spot colour rather than
+     "link blue". Passes AA on both --background and --card at body size. */
+  --accent: #a63d21;
+  --accent-hover: #8a3119;
+  --accent-soft: rgba(166, 61, 33, 0.09);
+  --accent-line: rgba(166, 61, 33, 0.28);
+  --accent-contrast: #faf8f3;
+
+  /* --- Status --------------------------------------------------------------
+     Desaturated to sit inside the warm palette — a stock green/red pair looks
+     like a system alert dropped onto the page. */
+  --success: #4b6b3c;
+  --success-soft: rgba(75, 107, 60, 0.12);
+  --warning: #8a6318;
+  --warning-soft: rgba(138, 99, 24, 0.12);
+  --danger: #9c3324;
+  --danger-soft: rgba(156, 51, 36, 0.1);
+
+  /* --- Elevation -----------------------------------------------------------
+     Shadows are warm-tinted and very soft. In the light theme they exist to
+     lift a card a millimetre off the page, not to float it. */
+  --shadow-sm: 0 1px 2px rgba(40, 30, 16, 0.05);
+  --shadow-md: 0 8px 24px -12px rgba(40, 30, 16, 0.16);
+  --shadow-lg: 0 28px 60px -28px rgba(40, 30, 16, 0.26);
+  --ring: 0 0 0 3px var(--accent-soft);
+
+  /* --- Interaction ---------------------------------------------------------
+     Minimum comfortable pointer target (WCAG 2.5.5). Icon controls here are
+     painted small because the compact look is deliberate, so the `.tap-target`
+     utility in globals.css grows the *hit area* without changing the paint. */
+  --tap-target: 44px;
+
+  /* Dimmer behind the mobile menu and dialogs. Fixed rather than themed — it
+     sits over page content in both themes. */
+  --scrim: rgba(18, 14, 9, 0.58);
+
+  /* --- The ground ----------------------------------------------------------
+     The animated contour field (components/backdrop/ContourField) paints with
+     these. Alphas are near the threshold of visibility on purpose: the
+     backdrop should register a second after the content does, never before.
+     Raise them by hundredths, not tenths. */
+  --contour-line: rgba(23, 20, 15, 0.13);
+  --contour-major: rgba(23, 20, 15, 0.2);
+  --contour-accent: rgba(166, 61, 33, 0.3);
+
+  /* Paper tooth. A grain overlay at this alpha kills the flat-CSS-gradient
+     look that makes a page read as generated. */
+  --grain-opacity: 0.05;
+
+  /* Translucent wash for alternating sections. */
+  --section-tint: rgba(23, 20, 15, 0.022);
+
+  /* --- Radii ---------------------------------------------------------------
+     Small by design. This is a print-derived layout; large radii fight it.
+     --radius-full is only for status dots and pills. */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-full: 999px;
+
+  /* --- Spacing scale ------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* --- Typography ----------------------------------------------------------
+     Three families, each with one job:
+       display — Fraunces, a high-contrast serif with optical-size, SOFT and
+                 WONK axes. Headings and numerals only.
+       sans    — Inter Tight for body and UI. Narrower than Inter, which keeps
+                 long paragraphs from out-measuring the display type.
+       mono    — JetBrains Mono for labels, folios and metadata. */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Tight Variable', 'Inter Tight', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
+
+  /* Fraunces axis presets. `opsz` is the important one — at display sizes a
+     high optical size sharpens the serifs and thins the hairlines, which is
+     the entire reason to use this face. WONK swaps in the angled-leg glyphs. */
+  --display-axes: 'opsz' 144, 'SOFT' 20, 'WONK' 1;
+  --display-axes-text: 'opsz' 24, 'SOFT' 40, 'WONK' 0;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-3xl: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+  --text-4xl: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+  /* The masthead name. Sized to fill the measure at every width. */
+  --text-display: clamp(2.75rem, 1rem + 8.6vw, 8.5rem);
+
+  --leading-tight: 0.98;
+  --leading-snug: 1.18;
+  --leading-normal: 1.62;
+  --leading-relaxed: 1.75;
+
+  --tracking-tighter: -0.035em;
+  --tracking-tight: -0.018em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.1em;
+  --tracking-widest: 0.2em;
+
+  /* --- Layout --------------------------------------------------------------
+     --container-max is wide because the layout is asymmetric: content rarely
+     spans it, but the rules and folios hang off its edges.
+     --measure caps running prose at a readable line length independently. */
+  --container-max: 1240px;
+  --container-pad: clamp(1.25rem, 5vw, 3rem);
+  --measure: 62ch;
+  --nav-height: 72px;
+  --nav-height-compact: 58px;
+  --section-py: clamp(4.5rem, 9vw, 8.5rem);
+
+  /* The vertical index rails that flank the page on wide screens. */
+  --rail-width: 76px;
+  --rail-breakpoint: 1180px;
+
+  /* --- Motion --------------------------------------------------------------
+     Two curves. --ease-out for anything the user triggered (it should arrive
+     quickly and settle), --ease-editorial for reveals and type, which want a
+     longer, more deliberate tail. */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration: 260ms;
+  --duration-slow: 620ms;
+  --duration-reveal: 900ms;
+}
+
+/* ==========================================================================
+   Dark — "ink"
+   --------------------------------------------------------------------------
+   Not an inversion. The dark theme is the same paper photographed at night:
+   the ground keeps its warmth (#100e0b, not #0a0a0a) and the accent moves
+   *up* in lightness to a terracotta, because the ember at its light-theme
+   value disappears against a dark ground.
+   ========================================================================== */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: #100e0b;
+  --background-subtle: #0b0908;
+  --card: #191510;
+  --card-hover: #1f1a14;
+  --foreground: #ece7dc;
+  --foreground-strong: #fdfbf6;
+  --secondary: #b5ad9f;
+  --muted: #8b8274;
+  --border: #2b2620;
+  --border-strong: #3f3930;
+
+  --accent: #e07a52;
+  --accent-hover: #f0906a;
+  --accent-soft: rgba(224, 122, 82, 0.14);
+  --accent-line: rgba(224, 122, 82, 0.32);
+  --accent-contrast: #100e0b;
+
+  --success: #8fb37c;
+  --success-soft: rgba(143, 179, 124, 0.14);
+  --warning: #d5a45c;
+  --warning-soft: rgba(213, 164, 92, 0.14);
+  --danger: #e3897b;
+  --danger-soft: rgba(227, 137, 123, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 10px 28px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 30px 64px -30px rgba(0, 0, 0, 0.85);
+
+  /* Thin light-on-dark strokes read fainter than dark-on-light at the same
+     alpha, so the contour lines are carried a little higher here. */
+  --contour-line: rgba(226, 214, 194, 0.11);
+  --contour-major: rgba(226, 214, 194, 0.17);
+  --contour-accent: rgba(224, 122, 82, 0.34);
+
+  --grain-opacity: 0.055;
+  --section-tint: rgba(226, 214, 194, 0.02);
+
+  --scrim: rgba(6, 5, 4, 0.7);
+}

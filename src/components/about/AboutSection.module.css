@@ -1,0 +1,235 @@
+/* ==========================================================================
+   01 — Profile
+   ========================================================================== */
+
+.layout {
+  display: grid;
+  gap: var(--space-12);
+}
+
+/* Narrative on seven columns, facts on four, one empty column between them.
+   The empty column is doing real work: without it the two blocks read as a
+   single justified spread rather than body copy with a marginal note. */
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .narrative {
+    grid-column: 1 / span 7;
+  }
+
+  .facts {
+    grid-column: 9 / span 4;
+    /* Sticks alongside the narrative while it scrolls past — the marginal
+       note stays with the passage it annotates. */
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-8));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Narrative
+   -------------------------------------------------------------------------- */
+
+.paragraph {
+  max-width: var(--measure);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
+  color: var(--secondary);
+  font-variant-numeric: oldstyle-nums;
+}
+
+/*
+ * A drop cap on the opening paragraph.
+ *
+ * Three lines deep, set in the display face at a high optical size. This is
+ * the single most "printed" thing on the page, and it only works on the first
+ * paragraph — hence `:first-child` rather than a class, so it cannot be
+ * accidentally applied twice.
+ */
+.paragraph:first-child::first-letter {
+  float: left;
+  margin: 0.06em var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 0;
+  font-size: 3.6em;
+  line-height: 0.78;
+  font-weight: 400;
+  color: var(--foreground-strong);
+}
+
+.subheading {
+  margin: var(--space-10) 0 var(--space-5);
+  font-family: var(--font-mono);
+  font-variation-settings: normal;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.interests {
+  display: grid;
+  gap: 0;
+  max-width: var(--measure);
+}
+
+/* Rows separated by hairlines, like a table of contents. The last rule is kept
+   so the list closes properly against whatever follows. */
+.interest {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-base);
+  color: var(--secondary);
+}
+
+.check {
+  flex: none;
+  color: var(--accent);
+  /* Nudged to sit on the text baseline rather than the line box. */
+  transform: translateY(2px);
+}
+
+/* --------------------------------------------------------------------------
+   At a glance
+   -------------------------------------------------------------------------- */
+
+.facts {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-strong);
+}
+
+.factsTitle {
+  margin-bottom: var(--space-6);
+  font-family: var(--font-mono);
+  font-variation-settings: normal;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.factList {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.factLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.factValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 20, 'SOFT' 30, 'WONK' 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  color: var(--foreground-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Development philosophy
+
+   Four numbered notes across the foot of the section. Numbered with a CSS
+   counter rather than hard-coded markup, so reordering the data in
+   data/about.js renumbers them.
+   -------------------------------------------------------------------------- */
+
+.principlesHeading {
+  margin: clamp(var(--space-12), 7vw, var(--space-20)) 0 var(--space-8);
+  font-family: var(--font-mono);
+  font-variation-settings: normal;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.principles {
+  counter-reset: principle;
+  display: grid;
+  gap: var(--space-8);
+  border-top: 1px solid var(--border-strong);
+}
+
+@media (min-width: 640px) {
+  .principles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-10);
+  }
+}
+
+@media (min-width: 1080px) {
+  .principles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+}
+
+.principle {
+  counter-increment: principle;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+}
+
+/* The number is set as a large, pale figure the text sits under — a marginal
+   numeral rather than a badge. */
+.principle::before {
+  content: counter(principle, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.principleIcon {
+  display: block;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.principle:hover .principleIcon {
+  color: var(--accent);
+}
+
+.principleTitle {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 24, 'SOFT' 20, 'WONK' 0;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground-strong);
+}
+
+.principleText {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+}

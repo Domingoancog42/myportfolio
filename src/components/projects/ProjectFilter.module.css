@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Category filter
+   --------------------------------------------------------------------------
+   A row of labels over a single rule, not a row of pills. The active one is
+   marked by a heavier rule underneath it, so the control reads as tabs cut
+   into the page rather than buttons sitting on it.
+   ========================================================================== */
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-4);
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out);
+}
+
+/*
+ * The marker rule. Sits on the filter's own hairline, one pixel lower, so the
+ * two never double up into a 2px line.
+ *
+ * ::before, not ::after — these buttons also carry the global `.tap-target`
+ * utility, which paints its enlarged hit area on ::after. Two rules targeting
+ * the same pseudo-element do not stack, they cascade into one: the hit area's
+ * 44px box would take this rule's accent background and render as a filled
+ * block over the label.
+ */
+.button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.button:hover:not([disabled]) {
+  color: var(--foreground-strong);
+}
+
+.active {
+  color: var(--foreground-strong);
+}
+
+.active::before {
+  transform: scaleX(1);
+}
+
+/* The count is set smaller and raised, like a footnote marker — the same
+   device the masthead nav uses for its folios. */
+.count {
+  font-size: 0.5625rem;
+  color: var(--muted);
+  transform: translateY(-0.5em);
+}
+
+.active .count {
+  color: var(--accent);
+}
+
+.button[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,0 +1,26 @@
+/* ==========================================================================
+   Section shell
+   ========================================================================== */
+
+.section {
+  position: relative;
+  padding: var(--section-py) 0;
+}
+
+/*
+ * Alternating ground.
+ *
+ * A translucent wash, not an opaque fill: the contour field has to keep
+ * running underneath or the page breaks into unrelated bands. The hairlines
+ * top and bottom are what actually mark the edge — the tint alone is far too
+ * faint to read as a boundary, and that is deliberate.
+ */
+.tinted {
+  background: var(--section-tint);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.content {
+  position: relative;
+}

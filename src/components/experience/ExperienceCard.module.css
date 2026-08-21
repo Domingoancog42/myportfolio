@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Experience entry
+   --------------------------------------------------------------------------
+   On wide screens the dates hang in a column of their own to the left of the
+   role, the way a résumé is set in print. Below 900px that column collapses
+   and the dates sit above the role instead — hanging metadata needs a margin
+   to hang in, and on a phone there isn't one.
+   ========================================================================== */
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .card {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-4) var(--space-10);
+    align-items: start;
+  }
+
+  /* The dates occupy the first column and span the rows; everything else
+     stacks in the second. */
+  .meta {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-8));
+  }
+
+  .heading,
+  .organization,
+  .summary,
+  .responsibilities,
+  .tech {
+    grid-column: 2;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dates
+   -------------------------------------------------------------------------- */
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.period {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--foreground-strong);
+}
+
+.type {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Role
+   -------------------------------------------------------------------------- */
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.role {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 40, 'SOFT' 20, 'WONK' 1;
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground-strong);
+}
+
+.organization {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 20, 'SOFT' 40, 'WONK' 0;
+  font-style: italic;
+  font-size: var(--text-lg);
+  color: var(--accent);
+}
+
+.summary {
+  max-width: var(--measure);
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--secondary);
+}
+
+/* --------------------------------------------------------------------------
+   Responsibilities
+
+   Hanging bullets: the marker sits in the indent so the wrapped lines align
+   under the first word rather than under the bullet. An em dash rather than a
+   disc — a disc is a UI list, a dash is a printed one.
+   -------------------------------------------------------------------------- */
+
+.responsibilities {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure);
+}
+
+.responsibility {
+  position: relative;
+  padding-left: var(--space-6);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+}
+
+.responsibility::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Technologies
+   -------------------------------------------------------------------------- */
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-2);
+}

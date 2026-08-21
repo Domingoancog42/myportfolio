@@ -1,0 +1,39 @@
+/* ==========================================================================
+   06 — Contact
+   ========================================================================== */
+
+.layout {
+  display: grid;
+  gap: clamp(var(--space-12), 6vw, var(--space-16));
+}
+
+/* Form on seven columns, channels on four — the same asymmetric split the
+   profile section uses, so the last section of the page echoes the first. */
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-10);
+    align-items: start;
+  }
+
+  .formColumn {
+    grid-column: 1 / span 7;
+  }
+
+  .linksColumn {
+    grid-column: 9 / span 4;
+  }
+}
+
+.columnTitle {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--foreground-strong);
+  font-family: var(--font-mono);
+  font-variation-settings: normal;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--foreground-strong);
+}

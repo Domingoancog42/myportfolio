@@ -1,0 +1,212 @@
+/* ==========================================================================
+   Works carousel
+   --------------------------------------------------------------------------
+   The cards are turned in a real perspective space, but the vocabulary stays
+   the same as the rest of the page: hairline frames, mono folios, no gloss,
+   no reflections. The depth is doing the work a drop shadow would do
+   elsewhere — it is the only place on the site where anything leaves the
+   plane of the paper, which is what makes it read as deliberate rather than
+   decorative.
+   ========================================================================== */
+
+.carousel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+/* --------------------------------------------------------------------------
+   Viewport
+
+   Owns the perspective and the clip. `perspective-origin` sits above centre so
+   the cards fan out slightly downwards, which reads as looking *into* a
+   drawer of prints rather than at a rotating billboard.
+   -------------------------------------------------------------------------- */
+
+.viewport {
+  position: relative;
+  /* Long perspective: a short one exaggerates the turn into a fisheye, and at
+     these card sizes that immediately looks like a stock CSS demo. */
+  perspective: 2000px;
+  perspective-origin: 50% 42%;
+  padding: var(--space-8) 0;
+  overflow: hidden;
+
+  /*
+   * Dissolve the outermost cards instead of slicing them.
+   *
+   * The card two back sits far enough out that the frame cuts through it, and
+   * a hard edge through a legible headline reads as broken layout rather than
+   * depth. The mask fades it out before it reaches the boundary — the same
+   * device the footer marquee uses.
+   *
+   * Safe to put here: the flattening rules apply to the element carrying
+   * `preserve-3d` (the track), not to an ancestor holding the perspective, so
+   * the 3D survives. Verified in the browser, not assumed.
+   */
+  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 13%,
+    #000 87%,
+    transparent 100%
+  );
+  /* Vertical panning stays with the browser, horizontal comes to the drag
+     handler. Without this a swipe on a touch screen scrolls the page instead
+     of turning the carousel. */
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+/* --------------------------------------------------------------------------
+   Track
+
+   A single-cell grid: every card is placed in the same cell and overlaps, so
+   the track takes the height of the tallest card automatically. Absolute
+   positioning would need that height hard-coded, and any card whose tagline
+   ran to three lines would then be clipped.
+   -------------------------------------------------------------------------- */
+
+.track {
+  display: grid;
+  /* Cards are painted in 3D order rather than DOM order, which is what removes
+     the need for a z-index anywhere in this file — including mid-drag, when
+     the incoming card has to cross in front of the outgoing one. */
+  transform-style: preserve-3d;
+  --slide-w: clamp(268px, 42vw, 420px);
+
+  /*
+   * Lateral step per card, as a fraction of card width.
+   *
+   * This is the single source of truth for it. The drag handler reads the
+   * computed value rather than carrying its own copy, because the breakpoint
+   * below changes it — and a drag that converted pixels to cards with the
+   * desktop number while the layout placed them with the mobile one would
+   * overshoot every swipe on a phone.
+   *
+   * Set wide enough that the front card's opaque edge lands in the neighbour's
+   * margin rather than through its headline. Tighter values give a denser
+   * stack, but slicing a title mid-word reads as a layout bug, not as depth.
+   */
+  --slide-spacing: 0.84;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: var(--slide-w);
+
+  /* Distance from the front card, signed and unsigned. `max(x, -x)` is an
+     absolute value that works everywhere — CSS `abs()` is still too new to
+     rely on. --active is a decimal written by the drag handler, so both of
+     these are continuous, not stepped. */
+  --offset: calc(var(--index) - var(--active, 0));
+  --depth: max(var(--offset), calc(var(--offset) * -1));
+
+  /* The Z push does most of the size falloff — perspective shrinks the card to
+     ~0.90 at one step out — and the small extra `scale` sharpens the hierarchy
+     without making the turn look like a fisheye. */
+  transform: translateX(calc(var(--offset) * var(--slide-spacing) * 100%))
+    translateZ(calc(var(--depth) * -220px))
+    rotateY(calc(var(--offset) * -18deg))
+    scale(calc(1 - var(--depth) * 0.04));
+
+  /* Reaches zero at ~2.2 cards out, so anything further is invisible without
+     needing to be found and hidden. The neighbour sits at 0.55: clearly
+     present, clearly behind. */
+  opacity: calc(1 - var(--depth) * 0.45);
+
+  /* Only the front card and the bring-forward overlays take input. */
+  pointer-events: none;
+
+  transition: transform 640ms var(--ease-editorial), opacity 640ms var(--ease-editorial);
+}
+
+/* While the pointer is down the cards track it exactly; a transition here
+   would add lag to a direct manipulation, which feels like the carousel is
+   resisting the drag. */
+.dragging .slide {
+  transition: none;
+}
+
+.plate {
+  height: 100%;
+  background: var(--background);
+  /* The turned cards need an edge of their own — without it a card seen at an
+     angle bleeds into the one behind it. */
+  outline: 1px solid var(--border);
+  outline-offset: 0;
+  transition: outline-color var(--duration) var(--ease-out);
+}
+
+.current .plate {
+  pointer-events: auto;
+  outline-color: var(--border-strong);
+}
+
+/* Invisible hit area over a card behind the front one. Purely a mouse
+   convenience — it is aria-hidden and out of the tab order, because the folio
+   buttons below expose the same jump with a real name. */
+.bring {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.empty {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+
+/* --------------------------------------------------------------------------
+   Narrow screens
+
+   Less width means the neighbours have nowhere to go, so the fan tightens and
+   the turn shallows. Left alone, the side cards would be pushed almost
+   entirely off the viewport and the depth would read as breakage.
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .viewport {
+    perspective: 1400px;
+    padding: var(--space-5) 0;
+  }
+
+  .track {
+    --slide-spacing: 0.5;
+  }
+
+  .slide {
+    transform: translateX(calc(var(--offset) * var(--slide-spacing) * 100%))
+      translateZ(calc(var(--depth) * -120px))
+      rotateY(calc(var(--offset) * -14deg))
+      scale(calc(1 - var(--depth) * 0.06));
+  }
+
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+
+   The arrangement is kept — it is layout, not movement — but the travel
+   between cards is removed, so changing card is an instant cut. The blanket
+   rule in styles/animations.css already zeroes the duration; this states it
+   locally so the intent survives any change to that file.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

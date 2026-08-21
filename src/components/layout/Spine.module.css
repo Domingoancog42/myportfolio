@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Spine — the left gutter.
+   --------------------------------------------------------------------------
+   Only appears once there is genuine margin to put it in. Below the rail
+   breakpoint it is not shrunk or moved, it is simply not printed: a vertical
+   name crammed against the text block is worse than no vertical name.
+   ========================================================================== */
+
+.spine {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .spine {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: var(--rail-width);
+    height: 100vh;
+    padding: calc(var(--nav-height) + var(--space-8)) 0 var(--space-8);
+    pointer-events: none;
+    /* A single hairline separating the gutter from the text block — the same
+       rule the masthead and every section header use. */
+    border-right: 1px solid var(--border);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The name, running up the gutter.
+
+   `vertical-rl` + 180deg rotation reads bottom-to-top, which is the western
+   convention for a book spine. Letterspacing is exaggerated because vertical
+   text sets tighter than horizontal at the same tracking.
+   -------------------------------------------------------------------------- */
+.name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  /* Never let the name push the progress rule off the bottom of a short
+     viewport — it truncates from the top instead. */
+  overflow: hidden;
+  max-height: 46vh;
+}
+
+/* --------------------------------------------------------------------------
+   Progress.
+
+   The track is the full unread length; the fill is scaled by --progress,
+   written from JS. `transform: scaleY` composites, so the rule grows without
+   laying anything out.
+   -------------------------------------------------------------------------- */
+.track {
+  position: relative;
+  flex: 1;
+  width: 1px;
+  min-height: 60px;
+  margin: var(--space-6) 0;
+  background: var(--border);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  transform: scaleY(var(--progress, 0));
+  background: var(--accent);
+  /* Short, so it tracks the scroll closely — a long transition here reads as
+     lag rather than smoothing. */
+  transition: transform 90ms linear;
+}
+
+.year {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: var(--muted);
+}

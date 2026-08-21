@@ -1,0 +1,20 @@
+/* ==========================================================================
+   04 — Works
+   ========================================================================== */
+
+/*
+ * The live count under the filter.
+ *
+ * It is an aria-live region, so it has to stay in the DOM and keep its height
+ * whether or not it currently says anything interesting — hiding it when the
+ * count is unchanged would make the announcement unreliable.
+ */
+.status {
+  margin: var(--space-5) 0 var(--space-10);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}

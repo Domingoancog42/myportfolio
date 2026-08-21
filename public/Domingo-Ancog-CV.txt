@@ -1,0 +1,25 @@
+DOMINGO E. ANCOG JR.
+WEB & SYSTEM DEVELOPER
+Philippines
+
+PROFILE
+IT developer interested in web development, system development, UI/UX,
+database systems, and mobile development. Focused on building modern,
+usable, and maintainable digital experiences.
+
+CORE TECHNOLOGIES
+HTML, CSS, JavaScript, React, PHP, MySQL, Supabase, Flutter, Dart, Java
+
+PROJECT HIGHLIGHTS
+- HRIS Management System
+- Shopping List Application
+- Chess Web Application
+- Return Service Tracking System
+- Photo Booth Web Application
+
+CONTACT
+Email: your-email@example.com
+GitHub: github.com/your-username
+LinkedIn: linkedin.com/in/your-profile
+
+Update this file with your current CV details before sharing publicly.

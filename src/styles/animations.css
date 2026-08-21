@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Motion
+   --------------------------------------------------------------------------
+   Deliberately small: four reveal variants and a handful of keyframes. The
+   house style is slow and single-axis — things rise a little and settle, or
+   they are uncovered. Nothing scales, bounces, or arrives from off-screen.
+
+   `Reveal` adds `.is-visible` the first time an element intersects, and sets
+   `--reveal-delay` for staggering. The variant is chosen with a `data-reveal`
+   attribute so a component can pick one without importing anything.
+   ========================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--duration-reveal) var(--ease-editorial),
+    transform var(--duration-reveal) var(--ease-editorial),
+    clip-path var(--duration-reveal) var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * mask — the display-type reveal.
+ *
+ * The line rises out from behind its own bottom edge rather than fading in,
+ * which is what makes large serif type feel set rather than animated.
+ *
+ * The clipping lives on the wrapper and the movement on `.reveal-ink` inside
+ * it (added by Reveal for this variant only). It must NOT be done by clipping
+ * the observed element itself: IntersectionObserver reports no intersection
+ * for a target clipped to zero area, so a self-clipping element deadlocks —
+ * the observer that would reveal it can never fire. `overflow` clips
+ * descendants rather than the element, which is exactly the distinction that
+ * keeps the target visible to the observer.
+ */
+.reveal[data-reveal='mask'] {
+  opacity: 1;
+  transform: none;
+  overflow: hidden;
+  /* Descenders sit below the text box, so the wrapper needs a little extra
+     room or the tail of a "g" is shaved off by the clip. The negative margin
+     gives that room back to the layout. */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.reveal[data-reveal='mask'] > .reveal-ink {
+  display: block;
+  /* Past 100% so the line is fully clear of the edge before it starts. */
+  transform: translateY(106%);
+  transition: transform var(--duration-reveal) var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-reveal='mask'].is-visible > .reveal-ink {
+  transform: none;
+}
+
+/*
+ * rule — a hairline that draws itself left to right. Used for the section
+ * rules, so a section announces itself with a line rather than a movement.
+ */
+.reveal[data-reveal='rule'] {
+  opacity: 1;
+  transform: none;
+  transform-origin: left center;
+  scale: 0 1;
+  transition: scale var(--duration-reveal) var(--ease-editorial);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-reveal='rule'].is-visible {
+  scale: 1 1;
+}
+
+/* fade — no travel at all, for things already in place (images, panels). */
+.reveal[data-reveal='fade'] {
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+
+/* The availability dot. Opacity and scale only, so it composites. */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+/* Scroll cue in the masthead — a short travel that fades at the end of its
+   run, so it reads as a hint rather than a metronome. */
+@keyframes cue-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+
+/* Marquee for the footer's running rule. Translates a duplicated track, so
+   the loop point is seamless. */
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Reduced motion
+   --------------------------------------------------------------------------
+   Everything lands in its final state immediately. The reveals are neutralised
+   individually rather than only by the blanket rule, because a `clip-path`
+   with a near-zero duration still flashes.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-reveal='mask'],
+  .reveal[data-reveal='rule'],
+  .reveal[data-reveal='fade'],
+  .reveal[data-reveal='mask'] > .reveal-ink {
+    opacity: 1;
+    transform: none;
+    scale: 1 1;
+    clip-path: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

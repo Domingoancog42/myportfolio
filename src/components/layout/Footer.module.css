@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.footer {
+  padding-bottom: var(--space-10);
+  border-top: 1px solid var(--border-strong);
+  background: var(--background-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   Running colophon
+
+   The name at display size, drifting across the foot of the page. Clipped by
+   the strip rather than wrapped, so it reads as a continuous line of type
+   running past a window.
+   -------------------------------------------------------------------------- */
+
+.marquee {
+  overflow: hidden;
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--border);
+  /* Fades at both edges so the type dissolves into the margin instead of
+     being sliced off by a hard boundary. */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+  will-change: transform;
+}
+
+.trackHalf {
+  display: flex;
+  flex: none;
+}
+
+.phrase {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 96, 'SOFT' 20, 'WONK' 1;
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: pre;
+  color: var(--border-strong);
+}
+
+/* Paused on hover so the name can actually be read, and stopped outright for
+   visitors who have asked for less motion. */
+.marquee:hover .track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Columns
+   -------------------------------------------------------------------------- */
+
+.top {
+  display: grid;
+  gap: var(--space-10);
+  padding: clamp(var(--space-10), 5vw, var(--space-16)) 0;
+}
+
+@media (min-width: 760px) {
+  .top {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 34ch;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 14, 'SOFT' 0, 'WONK' 0;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--foreground-strong);
+  transition: border-color var(--duration) var(--ease-out);
+}
+
+.brand:hover .mark {
+  border-color: var(--accent);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 28, 'SOFT' 20, 'WONK' 0;
+  font-size: var(--text-lg);
+  color: var(--foreground-strong);
+}
+
+.blurb {
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+}
+
+.columnTitle {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-mono);
+  font-variation-settings: normal;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.navLink,
+.socialLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-base);
+  color: var(--secondary);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.socialLink {
+  align-items: center;
+}
+
+.navLink:hover,
+.socialLink:hover {
+  color: var(--accent);
+}
+
+.navFolio {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Bottom bar
+   -------------------------------------------------------------------------- */
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.built {
+  color: var(--muted);
+}

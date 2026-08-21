@@ -1,0 +1,88 @@
+/* ==========================================================================
+   The fixed ground layer.
+   --------------------------------------------------------------------------
+   Sits at z-index 0 for the whole document; every piece of page chrome and
+   content is lifted above it in globals.css. Nothing in here is interactive,
+   and nothing animates except the canvas (which composites on the GPU) and the
+   wash (a transform-only drift).
+   ========================================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Wash — a broad, barely-there lift behind the masthead.
+
+   Two overlapping radials rather than one: a warm accent bloom off to the left
+   and a neutral highlight above centre. A single centred glow is the shape
+   every generated hero has; offsetting them gives the light a direction, as
+   though it is falling across the page from one side.
+   -------------------------------------------------------------------------- */
+.wash {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 130vh;
+  background:
+    radial-gradient(
+      42% 46% at 22% 12%,
+      var(--accent-soft) 0%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    radial-gradient(
+      58% 50% at 62% 0%,
+      var(--section-tint) 0%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  animation: wash-drift 54s var(--ease-out) infinite;
+  will-change: transform;
+}
+
+/* Slow enough that it never draws the eye while reading — you only notice it
+   if you sit on the page. Transform only: animating the gradient itself would
+   repaint a viewport-sized layer every frame. */
+@keyframes wash-drift {
+  0%,
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.08);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Grain — paper tooth.
+
+   An feTurbulence tile, desaturated in the filter so it stays neutral against
+   the warm ground, then dropped to a few percent opacity. This is the single
+   cheapest thing on the page that stops the flat fills reading as screen-flat.
+   `baseFrequency` is high (0.8) so the grain is fine rather than blotchy at
+   1x, and the tile stitches so the repeat is invisible.
+   -------------------------------------------------------------------------- */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* The grain is a texture, not an animation. On a high-DPI screen the tile is
+   already sub-pixel; scaling it up there keeps it from turning into a sheen. */
+@media (min-resolution: 2dppx) {
+  .grain {
+    background-size: 260px 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wash {
+    animation: none;
+  }
+}

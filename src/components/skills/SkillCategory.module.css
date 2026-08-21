@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Skill category — a column of the specimen sheet.
+   --------------------------------------------------------------------------
+   Not a card: no box, no fill, no shadow. A heavier rule at the top and the
+   grid gap are the only things separating one category from the next, which
+   is what keeps three of them side by side reading as one table rather than
+   three panels.
+   ========================================================================== */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--foreground-strong);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.icon {
+  flex: none;
+  color: var(--accent);
+  transform: translateY(2px);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 28, 'SOFT' 20, 'WONK' 0;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-tight);
+  color: var(--foreground-strong);
+}
+
+.description {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}

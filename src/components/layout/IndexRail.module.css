@@ -1,0 +1,131 @@
+/* ==========================================================================
+   IndexRail — the right gutter.
+   ========================================================================== */
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .rail {
+    /* Must re-declare `display` — the base rule above hides the rail, and a
+       media query that only sets position leaves it hidden. */
+    display: block;
+    position: fixed;
+    top: 50%;
+    right: 0;
+    z-index: 20;
+    transform: translateY(-50%);
+    width: var(--rail-width);
+    /* The rule mirrors the spine's, so the text block sits between two
+       hairlines rather than floating in the middle of the window. */
+    border-left: 1px solid var(--border);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+}
+
+/* --------------------------------------------------------------------------
+   An entry.
+
+   Laid out right-to-left (`row-reverse`) so the folio sits nearest the edge
+   and the expanding label grows *into* the page. Growing outward would push it
+   off-screen; growing inward gives it the whole margin to use.
+   -------------------------------------------------------------------------- */
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  /* Full-width target: the row is only ~10px of ink but the whole gutter
+     height is clickable. */
+  padding: var(--space-2) var(--space-4);
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out);
+}
+
+.folio {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  /* Reserves the two-digit width so the ticks all start from the same x. */
+  min-width: 1.5em;
+  text-align: right;
+}
+
+/* The tick. Short at rest, long when its section is in view — the rail reads
+   as a bar chart of where you are, which is legible at a glance in peripheral
+   vision in a way a set of dots is not. */
+.tick {
+  display: block;
+  width: 10px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  transform-origin: right center;
+  transition: width var(--duration) var(--ease-out),
+    opacity var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   The label.
+
+   Hidden by clipping to zero width rather than `display: none`, so it can
+   animate — and, more importantly, so it stays in the accessibility tree and
+   the link keeps its accessible name. A `visibility: hidden` here would leave
+   every entry announced as just "01".
+   -------------------------------------------------------------------------- */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width var(--duration) var(--ease-out), opacity var(--duration) var(--ease-out);
+}
+
+.item:hover .label,
+.item:focus-visible .label {
+  max-width: 9ch;
+  opacity: 1;
+}
+
+.item:hover,
+.item:focus-visible {
+  color: var(--foreground-strong);
+}
+
+.item:hover .tick {
+  width: 20px;
+  opacity: 1;
+}
+
+/* --- Active -------------------------------------------------------------- */
+
+.active {
+  color: var(--accent);
+}
+
+.active .folio {
+  font-weight: 700;
+}
+
+.active .tick {
+  width: 26px;
+  opacity: 1;
+  background: var(--accent);
+}

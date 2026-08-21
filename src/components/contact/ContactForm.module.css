@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Contact form
+   --------------------------------------------------------------------------
+   Fields are ruled lines, not boxes. An input with a single bottom rule is
+   the closest a form gets to a printed one, and it keeps the section from
+   turning into the one part of the page made out of rounded rectangles.
+   ========================================================================== */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 600px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  color: var(--foreground-strong);
+  transition: border-color var(--duration) var(--ease-out);
+  /* Textareas inherit this rule too; resizing horizontally would break the
+     column, so only vertical growth is allowed. */
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input:hover {
+  border-bottom-color: var(--muted);
+}
+
+.input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+/*
+ * Focus ring.
+ *
+ * The global `:focus-visible` outline would draw a rounded box around a field
+ * that has no box, so these opt out of it and mark focus with the rule and a
+ * shadow under it instead. The result is still a clearly visible, non-colour
+ * -only focus indicator.
+ */
+.input:focus-visible {
+  outline: none;
+  box-shadow: 0 1px 0 0 var(--accent);
+}
+
+.inputError {
+  border-bottom-color: var(--danger);
+}
+
+.error {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.04em;
+  color: var(--danger);
+}
+
+.input[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Off-screen rather than `display: none` — a hidden field is not submitted by
+   some browsers, and the honeypot only works if it is. */
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.note {
+  flex: 1;
+  min-width: 16ch;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Feedback
+   -------------------------------------------------------------------------- */
+
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid currentColor;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+}
+
+.feedbackSuccess {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.feedbackError {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.inlineLink {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

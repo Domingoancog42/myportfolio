@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="D A monogram">
+  <title>Domingo E. Ancog Jr.</title>
+  <!--
+    The masthead monogram, reduced to tab size: a hairline box with the
+    initials set in a serif. Colours are declared for the light theme and
+    swapped under prefers-color-scheme, so the mark sits correctly on both a
+    light and a dark browser chrome — an SVG favicon is a live document, so
+    the media query inside it actually applies.
+
+    The letterforms are the system serif rather than Fraunces: a favicon
+    cannot load a webfont, and at 16-32px the difference between one high
+    -contrast serif and another is a pixel or two of stem width.
+  -->
+  <style>
+    .ground { fill: #f2efe7; }
+    .rule   { stroke: #17140f; }
+    .ink    { fill: #17140f; }
+    .accent { fill: #a63d21; }
+
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #100e0b; }
+      .rule   { stroke: #ece7dc; }
+      .ink    { fill: #ece7dc; }
+      .accent { fill: #e07a52; }
+    }
+  </style>
+
+  <rect class="ground" width="64" height="64" />
+  <rect class="rule" x="4.5" y="4.5" width="55" height="55" fill="none" stroke-width="3" />
+
+  <text
+    class="ink"
+    x="32"
+    y="33"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="26"
+    font-weight="700"
+    letter-spacing="-0.8"
+  >DA</text>
+
+  <!-- The ember full stop: the one spot of colour, same role it plays on the page. -->
+  <circle class="accent" cx="51.5" cy="43.5" r="2.9" />
+</svg>

@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Button
+   --------------------------------------------------------------------------
+   Three variants, all square-cornered and all lettered in monospace small
+   caps. Nothing here is a pill: the layout is built from rules and rectangles,
+   and a rounded capsule button is the single fastest way to make it look like
+   a web app again.
+   ========================================================================== */
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out), color var(--duration) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active {
+  /* A press, not a bounce — one pixel is enough to register. */
+  transform: translateY(1px);
+}
+
+/* --- Sizes --------------------------------------------------------------- */
+
+.md {
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-2xs);
+}
+
+.sm {
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.625rem;
+}
+
+/* --- Primary -------------------------------------------------------------
+   Ink on paper, inverted. The heaviest thing on the page after the masthead
+   name, which is why there is at most one per view. */
+
+.primary {
+  background: var(--foreground-strong);
+  border-color: var(--foreground-strong);
+  color: var(--background);
+}
+
+.primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* --- Secondary ------------------------------------------------------------
+   A hairline box. Fills with ink on hover so it reads as the same family as
+   the primary rather than a different species of control. */
+
+.secondary {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--foreground-strong);
+}
+
+.secondary:hover {
+  border-color: var(--foreground-strong);
+  background: var(--foreground-strong);
+  color: var(--background);
+}
+
+/* --- Ghost ----------------------------------------------------------------
+   No box at all — just the label over a rule that draws in from the left.
+   For the secondary action beside a primary, where a second box would give
+   two equal-looking choices. */
+
+.ghost {
+  padding-left: 0;
+  padding-right: 0;
+  background: transparent;
+  color: var(--foreground-strong);
+}
+
+.ghost::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-4) - 5px);
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+}
+
+.ghost.sm::after {
+  bottom: calc(var(--space-2) - 3px);
+}
+
+.ghost:hover {
+  color: var(--accent);
+}
+
+/* The rule retracts and redraws from the left, which reads as the link being
+   "picked up" rather than merely recoloured. */
+.ghost:hover::after {
+  background: var(--accent);
+  transform: scaleX(0.35);
+}
+
+/* --- Icons ---------------------------------------------------------------- */
+
+.icon {
+  flex: none;
+  transition: transform var(--duration) var(--ease-out);
+}
+
+/* A trailing arrow nudges forward on hover; a leading one stays put, because
+   moving it would push the label off its left margin. */
+.button:hover .icon:last-child {
+  transform: translateX(3px);
+}
+
+.button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button[disabled]:hover .icon:last-child {
+  transform: none;
+}

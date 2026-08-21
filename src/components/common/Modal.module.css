@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Modal — the project write-up dialog.
+   ========================================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(var(--space-4), 5vh, var(--space-16)) var(--container-pad);
+  overflow-y: auto;
+  background: var(--scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: modal-backdrop 240ms var(--ease-out);
+}
+
+/*
+ * The panel is a sheet of paper laid over the page — square corners, a
+ * hairline edge, and the card ground rather than the page ground so it reads
+ * as a separate stock.
+ */
+.panel {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  padding: clamp(var(--space-8), 5vw, var(--space-16));
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+  animation: modal-panel 340ms var(--ease-editorial);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.close:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@keyframes modal-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Rises and settles. No scale — a panel that grows from 95% reads as a
+   notification popping up rather than a page being laid down. */
+@keyframes modal-panel {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

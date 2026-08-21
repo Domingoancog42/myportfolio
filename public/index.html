@@ -2,42 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <!--
+      The DA monogram. The SVG is preferred where it is supported and carries
+      its own prefers-color-scheme swap, so the mark stays legible against a
+      light or dark browser chrome; the 32px PNG is the fallback for engines
+      that do not take SVG favicons.
+    -->
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+    <!-- Matches --background in src/styles/variables.css. Kept in step with the
+         active theme at runtime by useTheme. -->
+    <meta name="theme-color" content="#f5f2e9" />
     <meta
       name="description"
-      content="Web site created using create-react-app"
+      content="Manga-inspired portfolio of Domingo E. Ancog Jr., a Web & System Developer building modern applications and information systems."
     />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
+    <!-- Open Graph / social preview. Update the URL once the site is deployed. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Domingo E. Ancog Jr. — Web & System Developer" />
+    <meta
+      property="og:description"
+      content="Manga-inspired portfolio of Domingo E. Ancog Jr., a Web & System Developer building modern applications and information systems."
+    />
+    <meta property="og:image" content="%PUBLIC_URL%/manga-og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="%PUBLIC_URL%/manga-og.png" />
+
+    <!--
+      Fonts are self-hosted via @fontsource and imported in src/index.js, so
+      there is no third-party stylesheet to preconnect to and nothing blocking
+      first paint on a network round-trip.
     -->
-    <title>React App</title>
+
+    <title>Domingo E. Ancog Jr. — Web & System Developer</title>
+
+    <!--
+      Applies the saved (or system) theme before first paint so the page never
+      flashes the wrong colour scheme. Keep the storage key in sync with
+      THEME_STORAGE_KEY in src/utils/constants.js.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem('portfolio-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute(
+            'data-theme',
+            stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light'
+          );
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>You need to enable JavaScript to view this portfolio.</noscript>
     <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
   </body>
 </html>

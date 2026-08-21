@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Contact channels
+   --------------------------------------------------------------------------
+   A ruled list, matching the skills rows and the interests list. The trailing
+   chevron slides on hover, which is the only movement — the row itself does
+   not shift, so a column of them does not ripple as the pointer crosses it.
+   ========================================================================== */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground-strong);
+  transition: color var(--duration) var(--ease-out);
+}
+
+/* `a.item` only — the location row is a <div> and must not look clickable. */
+a.item:hover {
+  color: var(--accent);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: color var(--duration) var(--ease-out);
+}
+
+a.item:hover .icon {
+  color: var(--accent);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.handle {
+  font-size: var(--text-base);
+  /* Handles and emails can be long; they truncate rather than forcing the
+     column wider than its grid track. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+}
+
+a.item:hover .chevron,
+a.item:focus-visible .chevron {
+  opacity: 1;
+  transform: none;
+  color: var(--accent);
+}

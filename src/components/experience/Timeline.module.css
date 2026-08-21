@@ -1,0 +1,78 @@
+/* ==========================================================================
+   03 — Record
+   --------------------------------------------------------------------------
+   A ledger rather than a timeline. The vertical rule is a hairline in the
+   margin, and each entry hangs off it with a small square mark — not a dot on
+   a coloured track. The entries are separated by rules, so the whole thing
+   reads as a printed record of service.
+   ========================================================================== */
+
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * The rule.
+ *
+ * Inset by 3px so it runs through the centre of the 7px marks. It stops short
+ * of the bottom of the last entry (`bottom: var(--space-12)`) rather than
+ * running to the edge — a rule that continues past the final mark implies
+ * there is more below it.
+ */
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: var(--space-12);
+  left: 3px;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.item {
+  position: relative;
+  padding: 0 0 var(--space-12) var(--space-8);
+  border-bottom: 1px solid var(--border);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.item + .item {
+  padding-top: var(--space-12);
+}
+
+@media (min-width: 900px) {
+  .item {
+    padding-left: var(--space-10);
+  }
+}
+
+/* The mark. A square, not a circle — the whole layout is built from
+   rectangles, and one circle in it draws the eye straight to itself. */
+.marker {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+/* The most recent entry gets a hollow mark, so "current" is legible at a
+   glance without adding a badge. */
+.item:first-child .marker {
+  background: var(--background);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.empty {
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-base);
+}

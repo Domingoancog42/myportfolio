@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Global base — reset, element defaults, stacking order, shared primitives.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * The page colour lives on <html>, not <body>.
+ *
+ * The Backdrop component is `position: fixed; z-index: 0`, and an opaque
+ * background on <body> would paint straight over it. Colouring the root
+ * instead leaves <body> transparent, so the contour field shows through every
+ * section that does not deliberately cover it.
+ */
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Anchored sections clear the sticky masthead. `scroll-behavior` is left to
+     Lenis (see hooks/useSmoothScroll) — setting it here as well makes the two
+     fight, which reads as a stutter on every nav click. */
+  scroll-padding-top: calc(var(--nav-height) + var(--space-6));
+  background-color: var(--background);
+  transition: background-color var(--duration) var(--ease-out);
+}
+
+body {
+  margin: 0;
+  position: relative;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: var(--leading-normal);
+  /* Inter Tight's default figures are proportional; tabular ones keep the
+     folios, years and counts down the page from shifting column to column. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: color var(--duration) var(--ease-out);
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Stacking order.
+
+   One place, so it can be reasoned about. The backdrop owns 0; everything the
+   visitor can see or touch is lifted above it here rather than each component
+   inventing its own z-index.
+   -------------------------------------------------------------------------- */
+.site-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* The masthead sets its own `position: sticky` and a higher z-index in
+   Navbar.module.css — declaring `position` for it here as well would be a
+   coin-toss on stylesheet order. */
+
+/*
+ * Clear the gutters.
+ *
+ * Spine and IndexRail are `position: fixed`, so they take no space and would
+ * otherwise sit on top of the text block. Insetting the content by the rail
+ * width is what turns them into margins rather than overlays — and it is done
+ * once here rather than inside each of them, so the two can never disagree
+ * about how much room they have taken.
+ */
+@media (min-width: 1180px) {
+  .site-header,
+  .site-main,
+  .site-footer {
+    padding-left: var(--rail-width);
+    padding-right: var(--rail-width);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Type.
+
+   Headings are Fraunces. The `font-variation-settings` presets in
+   variables.css do the real work: high optical size sharpens the serifs and
+   thins the hairlines at display sizes, which is the whole reason this face
+   is here. Anything below ~1.5rem uses the text preset instead, where a low
+   opsz and a softer terminal keep it legible.
+   -------------------------------------------------------------------------- */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  color: var(--foreground-strong);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variation-settings: var(--display-axes-text);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-variation-settings: var(--display-axes);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tighter);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* --- Focus --------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* --- Scrollbar ----------------------------------------------------------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border: 3px solid var(--background);
+  border-radius: var(--radius-full);
+}
+
+/* ==========================================================================
+   Shared primitives
+   ========================================================================== */
+
+/*
+ * The folio: small monospace metadata, letterspaced and uppercased. Section
+ * numbers, field labels, dates, captions. It is the connective tissue of the
+ * whole layout — if a piece of text is not prose and not a heading, it is
+ * almost certainly this.
+ */
+.folio {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* Running prose, capped at a readable measure regardless of its container. */
+.measure {
+  max-width: var(--measure);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Grows a control's hit area to --tap-target without changing its painted
+ * size. The icon controls in this design are small because the compact look is
+ * deliberate, but they are below the 44px a thumb needs. A centred
+ * pseudo-element extends the pressable region instead of padding the box, so
+ * spacing and alignment are untouched. `max()` means this can only ever
+ * enlarge a target, never shrink one that is already comfortable.
+ *
+ * ⚠️ This claims the ::after of whatever it is applied to. A component that
+ * also decorates its own ::after does not get two pseudo-elements — the two
+ * rule sets cascade into one, and the hit area's 44px box inherits the
+ * decoration's paint. Decorate ::before instead on anything wearing this
+ * class.
+ */
+.tap-target {
+  position: relative;
+}
+
+.tap-target::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--tap-target));
+  height: max(100%, var(--tap-target));
+  transform: translate(-50%, -50%);
+}
+
+/* Skip link — visible only when focused via keyboard. */
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 200;
+  padding: var(--space-3) var(--space-5);
+  background: var(--foreground-strong);
+  color: var(--background);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  transform: translateY(-180%);
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-offset: 3px;
+}
+
+/* Locks page scroll while the mobile menu or a dialog is open. */
+body[data-scroll-locked='true'] {
+  overflow: hidden;
+}

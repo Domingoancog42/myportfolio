@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Skill row
+   --------------------------------------------------------------------------
+   Set as a line in a table of contents: name on the left, a dotted leader
+   running across the gap, the proficiency meter hanging on the right margin.
+   The leader is what makes a list of technologies read as typeset rather than
+   as a stack of chips.
+   ========================================================================== */
+
+.skill {
+  display: grid;
+  /* name | leader | meter */
+  grid-template-columns: auto minmax(var(--space-4), 1fr) auto;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.text {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/*
+ * The leader.
+ *
+ * A pseudo-element placed explicitly in column 2 — it is the first child of
+ * the row, so without `grid-column` auto-placement would put it in column 1
+ * on top of the name. Nudged up off the baseline so the dots run through the
+ * x-height gap rather than colliding with descenders.
+ */
+.skill::before {
+  content: '';
+  grid-column: 2;
+  align-self: baseline;
+  height: 0;
+  border-bottom: 1px dotted var(--border-strong);
+  transform: translateY(-4px);
+}
+
+.name {
+  font-size: var(--text-base);
+  color: var(--foreground-strong);
+}
+
+.note {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   Meter
+
+   Three ticks: filled for reached, hairline for not. Labelled via aria on the
+   wrapper in the JSX, so the ticks themselves stay purely visual — a screen
+   reader gets "Comfortable", not "three boxes".
+   -------------------------------------------------------------------------- */
+
+.meter {
+  grid-column: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transform: translateY(-2px);
+}
+
+.step,
+.stepFilled {
+  display: block;
+  width: 14px;
+  height: 3px;
+}
+
+.step {
+  background: var(--border-strong);
+  opacity: 0.6;
+}
+
+.stepFilled {
+  background: var(--accent);
+}
