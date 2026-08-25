@@ -1,5 +1,3 @@
-const projectImage = (name) => `${process.env.PUBLIC_URL}/projects/${name}`;
-const certificateImage = (name) => `${process.env.PUBLIC_URL}/certificates/${name}`;
 const publicImage = (name) => `${process.env.PUBLIC_URL}/${name}`;
 
 export const profile = {
@@ -71,10 +69,15 @@ export const projects = [
   {
     id: '004',
     title: 'Employee Attendance Payroll System',
-    image: projectImage('records-portal-cover.png'),
-    description: 'An employee attendance and payroll system for recording work attendance and managing payroll information efficiently.',
+    image: publicImage('Eaps.png'),
+    gallery: [
+      { src: publicImage('Eaps.png'), alt: 'Employee Attendance Payroll System dashboard' },
+      { src: publicImage('eaps1.png'), alt: 'Employee Attendance Payroll System QR code attendance scanner' },
+    ],
+    description: 'An employee attendance and payroll system where staff clock in and out through a QR Code Scanner, so attendance is captured instantly and feeds straight into payroll records.',
     technologies: ['JavaScript', 'PHP', 'MySQL'],
     status: 'COMPLETED',
+    features: ['QR Code Scanner attendance', 'Automated time in / time out logs', 'Payroll computation', 'Employee records'],
   },
 ];
 
@@ -88,8 +91,10 @@ export const abilities = [
 ];
 
 /* EXAMPLE DATA — replace these six entries with your real certificates.
-   "image" points at public/certificates/<file>. If the file is missing, the card
-   falls back to a drawn manga seal, so the section never shows a broken image.
+   Every entry currently shows the placeholder public/certificate.avif. For a real
+   scan, drop the file in public/ and point "image" at publicImage('<file>').
+   If the file is missing the card falls back to a drawn manga seal, so the
+   section never shows a broken image.
    "url" is the public verification link; drop the key to hide the VERIFY button. */
 export const certificates = [
   {
@@ -99,7 +104,7 @@ export const certificates = [
     date: 'MARCH 2024',
     credentialId: 'FCC-RWD-2024-0142',
     url: 'https://www.freecodecamp.org/certification/example/responsive-web-design',
-    image: certificateImage('responsive-web-design.png'),
+    image: publicImage('certificate.avif'),
     summary: 'Semantic HTML, flexbox and grid layouts, and accessible responsive interfaces built across five projects.',
     skills: ['HTML5', 'CSS3', 'Accessibility'],
   },
@@ -110,7 +115,7 @@ export const certificates = [
     date: 'JUNE 2024',
     credentialId: 'FCC-JS-2024-0873',
     url: 'https://www.freecodecamp.org/certification/example/javascript-algorithms',
-    image: certificateImage('javascript-algorithms.png'),
+    image: publicImage('certificate.avif'),
     summary: 'ES6, recursion, functional programming, and the data structures behind everyday application logic.',
     skills: ['JavaScript', 'ES6', 'Algorithms'],
   },
@@ -121,7 +126,7 @@ export const certificates = [
     date: 'SEPTEMBER 2024',
     credentialId: 'META-REACT-9F2K41',
     url: 'https://coursera.org/verify/example',
-    image: certificateImage('react-frontend.png'),
+    image: publicImage('certificate.avif'),
     summary: 'Component architecture, hooks, state management, and routing for production single-page applications.',
     skills: ['React', 'Hooks', 'State Management'],
   },
@@ -132,30 +137,8 @@ export const certificates = [
     date: 'NOVEMBER 2024',
     credentialId: 'OA-SQL-2024-5518',
     url: 'https://education.oracle.com/verify/example',
-    image: certificateImage('database-sql.png'),
+    image: publicImage('certificate.avif'),
     summary: 'Relational modelling, normalisation, joins, and query tuning applied to real record-keeping systems.',
     skills: ['SQL', 'MySQL', 'Data Modelling'],
-  },
-  {
-    id: '05',
-    title: 'Mobile App Development with Flutter',
-    issuer: 'Google Developers',
-    date: 'FEBRUARY 2025',
-    credentialId: 'GD-FLTR-2025-0264',
-    url: 'https://developers.google.com/certification/verify/example',
-    image: certificateImage('flutter-mobile.png'),
-    summary: 'Widget composition, state handling, and local storage patterns for cross-platform Android and iOS builds.',
-    skills: ['Flutter', 'Dart', 'Mobile UI'],
-  },
-  {
-    id: '06',
-    title: 'Cybersecurity Essentials',
-    issuer: 'Cisco Networking Academy',
-    date: 'MAY 2025',
-    credentialId: 'CISCO-CSE-2025-7731',
-    url: 'https://www.credly.com/badges/example',
-    image: certificateImage('cybersecurity-essentials.png'),
-    summary: 'Threat models, secure authentication, and the defensive practices behind trustworthy web systems.',
-    skills: ['Security', 'Auth', 'Best Practices'],
   },
 ];

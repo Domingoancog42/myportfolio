@@ -4,6 +4,7 @@ import InkSplash from '../components/background/InkSplash';
 import MangaLoader from './MangaLoader';
 import MangaContactForm from './MangaContactForm';
 import { abilities, certificates, profile, projects, socialLinks } from './portfolioData';
+import { techIcons } from './techIcons';
 
 const socialIconPaths = {
   github: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
@@ -18,7 +19,36 @@ const SocialIcon = ({ id }) => (
 
 const heroSocials = socialLinks.filter((link) => link.href);
 
-const navigation = [['about', '01 ABOUT', '02'], ['projects', '02 PROJECTS', '03'], ['skills', '03 SKILLS', '04'], ['certificates', '04 CERTIFICATES', '05'], ['contact', '05 CONTACT', 'F']];
+/* The marquee reads straight from `abilities`, so a skill added there shows up
+   here on its own — with its brand mark when techIcons knows it, or an ink
+   lettermark when it does not. */
+const techStack = [...new Set(abilities.flatMap((ability) => ability.skills))];
+const techSplit = Math.ceil(techStack.length / 2);
+
+const TechMark = ({ name }) => {
+  const icon = techIcons[name];
+  if (!icon) return <span className="tech-mark tech-mark--letters" aria-hidden="true">{name.split(' ').map((word) => word[0]).join('').slice(0, 2)}</span>;
+  return <svg className="tech-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d={icon.path} /></svg>;
+};
+
+/* Two identical groups sit side by side and each slides left by its own full
+   width. Group two occupies the space group one vacates, and because the two are
+   identical the restart is invisible — the loop never shows a seam or a gap, at
+   any viewport width. The duplicate is hidden from screen readers. */
+const SkillMarquee = ({ items, reverse }) => <div className={`skill-marquee${reverse ? ' skill-marquee--reverse' : ''}`}>
+  {[0, 1].map((copy) => <div className="skill-marquee__group" key={copy} aria-hidden={copy === 1 || undefined}>
+    {items.map((name) => <span
+      className="tech-chip"
+      key={name}
+      style={{ '--tech-hex': techIcons[name] ? techIcons[name].hex : 'var(--manga-red)' }}
+    >
+      <TechMark name={name} />
+      <b>{name}</b>
+    </span>)}
+  </div>)}
+</div>;
+
+const navigation = [['about', 'ABOUT', '02'], ['projects', 'PROJECTS', '03'], ['skills', 'SKILLS', '04'], ['certificates', 'CERTIFICATES', '05'], ['contact', 'CONTACT', 'F']];
 const scrollToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 const ChapterHeading = ({ eyebrow, title, note }) => (
@@ -40,7 +70,7 @@ const ProjectChapter = ({ project, index, onOpenChapter }) => <article className
   <div className="chapter-visual">
     <img src={project.image} loading="lazy" alt={`${project.title} preview`} />
     <div className="chapter-number"><span>PROJECT</span><b>#{project.id}</b></div>
-    <button type="button" className="chapter-view" onClick={() => onOpenChapter(project)} aria-label={`View images for ${project.title}`}>VIEW CHAPTER →</button>
+    <button type="button" className="chapter-view" onClick={() => onOpenChapter(project)} aria-label={`View images for ${project.title}`}>VIEW PROJECTS →</button>
   </div>
   <div className="chapter-copy">
     <span className="chapter-kicker">PROJECT #{project.id}</span>
@@ -109,7 +139,6 @@ const CertificateArt = ({ certificate }) => {
 };
 
 const CertificateCard = ({ certificate, onOpen }) => <article className="certificate-card reveal-panel" data-reveal="up">
-  <span className="certificate-index" aria-hidden="true">{certificate.id}</span>
   <button
     type="button"
     className="certificate-frame"
@@ -120,14 +149,9 @@ const CertificateCard = ({ certificate, onOpen }) => <article className="certifi
     <span className="certificate-zoom" aria-hidden="true">VIEW ⤢</span>
   </button>
   <div className="certificate-body">
-    <p className="certificate-issuer">{certificate.issuer}</p>
+    <p className="certificate-issuer">{certificate.issuer} · {certificate.date}</p>
     <h3>{certificate.title}</h3>
     <p className="certificate-summary">{certificate.summary}</p>
-    <ul className="certificate-skills">{certificate.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-    <dl className="certificate-meta">
-      <div><dt>ISSUED</dt><dd>{certificate.date}</dd></div>
-      <div><dt>CREDENTIAL ID</dt><dd>{certificate.credentialId}</dd></div>
-    </dl>
     {certificate.url && <a className="certificate-verify" href={certificate.url} target="_blank" rel="noreferrer">VERIFY CREDENTIAL <span aria-hidden="true">↗</span></a>}
   </div>
 </article>;
@@ -199,28 +223,18 @@ export const MangaPortfolio = () => {
     return () => { activeObserver.disconnect(); panelObserver.disconnect(); window.removeEventListener('scroll', onScroll); if (scrollFrame) window.cancelAnimationFrame(scrollFrame); };
   }, []);
 
-  useEffect(() => {
-    if (!window.matchMedia('(pointer:fine)').matches) return undefined;
-    const cursor = document.querySelector('.manga-cursor');
-    if (!cursor) return undefined;
-    const move = (event) => { cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`; };
-    const hover = (event) => document.body.classList.toggle('manga-hover', Boolean(event.target.closest('a, button, input, textarea')));
-    window.addEventListener('pointermove', move); document.addEventListener('pointerover', hover);
-    return () => { window.removeEventListener('pointermove', move); document.removeEventListener('pointerover', hover); };
-  }, []);
-
   const goTo = (id) => { setMenuOpen(false); setTurning(true); window.setTimeout(() => setTurning(false), 440); scrollToSection(id); };
   return <div className={`manga-site${introDone ? ' is-ready' : ''}`}>
     {!introDone && <MangaLoader onComplete={() => setIntroDone(true)} />}
-    <div className="manga-cursor" aria-hidden="true" /><div className={turning ? 'turn-flash active' : 'turn-flash'} aria-hidden="true" />
+    <div className={turning ? 'turn-flash active' : 'turn-flash'} aria-hidden="true" />
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="manga-nav"><a href="#home" className="manga-brand" onClick={(event) => { event.preventDefault(); goTo('home'); }}>DA <span>{'//'}</span> PORTFOLIO</a><button className="manga-menu" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-label="Toggle navigation"><span /><span /><span /></button><nav className={menuOpen ? 'manga-nav-links open' : 'manga-nav-links'} aria-label="Primary navigation">{navigation.map(([id, label]) => <a href={`#${id}`} key={id} className={active === id ? 'active' : ''} onClick={(event) => { event.preventDefault(); goTo(id); }}>{label}</a>)}</nav></header>
     <aside className="chapter-progress" aria-label="Reading progress">{navigation.map(([id, , number]) => <button key={id} onClick={() => goTo(id)} className={active === id ? 'current' : ''} aria-label={`Go to chapter ${number}`}>{number}</button>)}</aside>
 
     <main id="main-content">
-      <section id="home" className="manga-hero"><div className="hero-copy"><p className="chapter-tag"><span>THE BEGINNING</span></p><h1>HI,<br />I'M <em>DOMINGO.</em></h1><h2>WEB &amp;<br />SYSTEM<br />DEVELOPER.</h2><p className="hero-description">I build modern web applications, information systems, and digital experiences focused on functionality, usability, and clean design.</p><div className="hero-actions"><button className="ink-button red-button" onClick={() => goTo('projects')}>EXPLORE MY WORK <span>→</span></button><button className="ink-button" onClick={() => goTo('about')}>ABOUT ME</button><a className="ink-button" href={profile.resume} target="_blank" rel="noreferrer noopener">RESUME</a></div><ul className="hero-socials">{heroSocials.map((link) => <li key={link.id}><a href={link.href} target="_blank" rel="noreferrer noopener" aria-label={link.label} title={link.label}><SocialIcon id={link.id} /></a></li>)}</ul></div><div className="character-panel"><div className="speech-bubble speech-hero">“Let’s build something great.”</div><img src={`${process.env.PUBLIC_URL}/domingo.png`} alt="Animated portrait of Domingo E. Ancog Jr." width="580" height="724" /></div><p className={`continue-note${showScrollCue ? '' : ' is-hidden'}`}>SCROLL TO CONTINUE <span>↓</span></p></section>
+      <section id="home" className="manga-hero"><div className="hero-copy"><h1>HI,<br />I'M <em>DOMINGO<br />ANCOG.</em></h1><h2>WEB &amp;<br />SYSTEM<br />DEVELOPER.</h2><p className="hero-description">I build modern web applications, information systems, and digital experiences focused on functionality, usability, and clean design.</p><div className="hero-actions"><button className="ink-button red-button" onClick={() => goTo('projects')}>EXPLORE MY WORK <span>→</span></button><button className="ink-button" onClick={() => goTo('about')}>ABOUT ME</button><a className="ink-button" href={profile.resume} target="_blank" rel="noreferrer noopener">RESUME</a></div><ul className="hero-socials">{heroSocials.map((link) => <li key={link.id}><a href={link.href} target="_blank" rel="noreferrer noopener" aria-label={link.label} title={link.label}><SocialIcon id={link.id} /></a></li>)}</ul></div><div className="character-panel"><div className="speech-bubble speech-hero">“Let’s build something great.”</div><img src={`${process.env.PUBLIC_URL}/domingo.png`} alt="Animated portrait of Domingo E. Ancog Jr." width="580" height="724" /></div><p className={`continue-note${showScrollCue ? '' : ' is-hidden'}`}>SCROLL TO CONTINUE <span>↓</span></p></section>
 
-      <section id="about" className="manga-section section-paper"><div className="section-wrap"><ChapterHeading eyebrow="WHO IS THIS DEVELOPER?" title="A builder with a practical point of view." note="CLICK" /><div className="about-spread"><article className="about-main-panel reveal-panel"><p className="panel-label">ABOUT ME</p><h3>I turn ideas<br />into systems.</h3><p>I’m a Web &amp; System Developer focused on creating useful digital solutions. My approach connects thoughtful UI/UX with the structure behind it: solid data, clear flows, and code that is built to evolve.</p><div className="speech-bubble speech-about">“Useful beats complicated.”</div></article><div className="identity-panels reveal-panel">{[['NAME', profile.name], ['ROLE', profile.role], ['LOCATION', profile.location], ['FOCUS', 'Web Applications · Information Systems · Mobile Applications'], ['STATUS', 'Available for opportunities']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></div></div></section>
+      <section id="about" className="manga-section section-paper"><div className="section-wrap"><ChapterHeading eyebrow="WHO IS THIS DEVELOPER?" title="A builder with a practical point of view." note="CLICK" /><div className="about-spread"><article className="about-main-panel reveal-panel"><p className="panel-label">ABOUT ME</p><h3>I turn ideas<br />into systems.</h3><p>I’m a 4th year Information Systems student building web and system solutions that people can actually use. My approach connects thoughtful UI/UX with the structure behind it: solid data, clear flows, and code that is built to evolve.</p><div className="speech-bubble speech-about">“Useful beats complicated.”</div></article><div className="identity-panels reveal-panel">{[['NAME', profile.name], ['ROLE', profile.role], ['LOCATION', profile.location], ['FOCUS', 'Web Applications · Information Systems · Mobile Applications'], ['STATUS', 'Available for opportunities']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></div></div></section>
 
       <section id="projects" className="manga-section section-ink">
         <div className="section-wrap">
@@ -231,14 +245,20 @@ export const MangaPortfolio = () => {
               <p>FEATURED PROJECT · #001</p>
               <h3>{featured.title}<BrushStroke className="featured-heading-brush" /></h3>
               <ul>{featured.features.map((feature) => <li key={feature}>› {feature}</li>)}</ul>
-              <button type="button" className="ink-button light-button" onClick={() => setSelectedProject(featured)}>VIEW CHAPTER →</button>
+              <button type="button" className="ink-button light-button" onClick={() => setSelectedProject(featured)}>VIEW PROJECTS →</button>
             </div>
           </article>
           <div className="project-chapters">{projects.map((project, index) => <ProjectChapter key={project.id} project={project} index={index} onOpenChapter={setSelectedProject} />)}</div>
         </div>
       </section>
 
-      <section id="skills" className="manga-section section-paper"><div className="section-wrap"><ChapterHeading eyebrow="ABILITIES" title="Developer skill set." note="LEVEL UP!" /><div className="ability-grid">{abilities.map((ability, index) => <article className="ability-card reveal-panel" data-reveal={index % 2 ? 'right' : 'left'} key={ability.id} style={{ '--ability-rotate': index % 2 ? '1deg' : '-1deg' }}><span>ABILITY_{ability.id}</span><h3>{ability.title}</h3><p>TYPE: <b>{ability.type}</b></p><ul>{ability.skills.map((skill) => <li key={skill}>{skill}<small>SKILL ACTIVE</small></li>)}</ul><em>SKILL UNLOCKED</em></article>)}</div></div></section>
+      <section id="skills" className="manga-section section-paper">
+        <div className="section-wrap"><ChapterHeading eyebrow="ABILITIES" title="Developer skill set." note="LEVEL UP!" /></div>
+        <div className="skill-marquees" aria-label="Technologies I work with">
+          <SkillMarquee items={techStack.slice(0, techSplit)} />
+          <SkillMarquee items={techStack.slice(techSplit)} reverse />
+        </div>
+      </section>
 
       <section id="certificates" className="manga-section section-gray"><div className="section-wrap"><ChapterHeading eyebrow="THE CREDENTIALS" title="Proof of the training behind the builds." note="CERTIFIED!" /><div className="certificate-grid">{certificates.map((certificate) => <CertificateCard key={certificate.id} certificate={certificate} onOpen={setSelectedCertificate} />)}</div></div></section>
 

@@ -13,7 +13,7 @@ export const MangaLoader = ({ onComplete }) => {
     ];
     return () => timers.forEach(window.clearTimeout);
   }, [onComplete]);
-  return <div className={`manga-loader stage-${stage}${leaving ? ' leaving' : ''}`} role="status" aria-live="polite"><div className="loader-chapter"><span>CHAPTER 00</span><strong>THE DEVELOPER</strong>{stage >= 2 && <b>DOMINGO E. ANCOG JR.</b>}</div><div className="page-flash" aria-hidden="true" /></div>;
+  return <div className={`manga-loader stage-${stage}${leaving ? ' leaving' : ''}`} role="status" aria-live="polite"><div className="loader-chapter"><strong>THE DEVELOPER</strong>{stage >= 2 && <b>DOMINGO E. ANCOG JR.</b>}</div><div className="page-flash" aria-hidden="true" /></div>;
 };
 
 export default MangaLoader;
