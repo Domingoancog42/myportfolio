@@ -3,7 +3,7 @@ import BrushStroke from '../components/background/BrushStroke';
 import InkSplash from '../components/background/InkSplash';
 import MangaLoader from './MangaLoader';
 import MangaContactForm from './MangaContactForm';
-import { abilities, certificates, profile, projects, socialLinks } from './portfolioData';
+import { abilities, profile, projects, socialLinks } from './portfolioData';
 import { techIcons } from './techIcons';
 
 const socialIconPaths = {
@@ -183,24 +183,6 @@ const CertificateArt = ({ certificate }) => {
     onError={() => setFailed(true)}
   />;
 };
-
-const CertificateCard = ({ certificate, onOpen }) => <article className="certificate-card reveal-panel" data-reveal="up">
-  <button
-    type="button"
-    className="certificate-frame"
-    onClick={() => onOpen(certificate)}
-    aria-label={`View the ${certificate.title} certificate`}
-  >
-    <CertificateArt certificate={certificate} />
-    <span className="certificate-zoom" aria-hidden="true">VIEW ⤢</span>
-  </button>
-  <div className="certificate-body">
-    <p className="certificate-issuer">{certificate.issuer} · {certificate.date}</p>
-    <h3>{certificate.title}</h3>
-    <p className="certificate-summary">{certificate.summary}</p>
-    {certificate.url && <a className="certificate-verify" href={certificate.url} target="_blank" rel="noreferrer">VERIFY CREDENTIAL <span aria-hidden="true">↗</span></a>}
-  </div>
-</article>;
 
 const CertificateViewer = ({ certificate, onClose }) => {
   useEffect(() => {
