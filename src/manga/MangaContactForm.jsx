@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { profile } from './portfolioData';
 
-const initialValues = { name: '', email: '', subject: '', message: '' };
+const initialValues = { name: '', email: '', message: '' };
 const contactEndpoint = process.env.REACT_APP_CONTACT_ENDPOINT
   || 'http://localhost/my-portfolio/my-portfolio/api/contact.php';
 
@@ -9,29 +9,8 @@ const validate = (values) => {
   const errors = {};
   if (!values.name.trim()) errors.name = 'Please add your name.';
   if (!/^\S+@\S+\.\S+$/.test(values.email)) errors.email = 'Please add a valid email.';
-  if (!values.subject.trim()) errors.subject = 'Please add a subject.';
   if (values.message.trim().length < 12) errors.message = 'Please write at least 12 characters.';
   return errors;
-};
-
-const Field = ({ label, name, values, errors, onChange, textarea = false }) => {
-  const id = `manga-${name}`;
-  const props = {
-    id,
-    name,
-    value: values[name],
-    onChange,
-    'aria-invalid': Boolean(errors[name]),
-    'aria-describedby': errors[name] ? `${id}-error` : undefined,
-  };
-
-  return <div className="manga-field">
-    <label htmlFor={id}>{label}</label>
-    {textarea
-      ? <textarea rows="6" {...props} />
-      : <input type={name === 'email' ? 'email' : 'text'} autoComplete={name === 'email' ? 'email' : name === 'name' ? 'name' : 'off'} {...props} />}
-    {errors[name] && <span id={`${id}-error`}>{errors[name]}</span>}
-  </div>;
 };
 
 export const MangaContactForm = () => {
@@ -67,7 +46,7 @@ export const MangaContactForm = () => {
         body: JSON.stringify({
           name: values.name.trim(),
           email: values.email.trim(),
-          subject: values.subject.trim(),
+          subject: 'Portfolio Contact',
           message: values.message.trim(),
           website,
         }),
@@ -85,14 +64,56 @@ export const MangaContactForm = () => {
 
   return <form className="manga-contact-form" action={contactEndpoint} method="POST" noValidate onSubmit={submit}>
     <input className="form-honeypot" type="text" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} tabIndex="-1" autoComplete="off" aria-hidden="true" />
-    <div className="manga-form-row">
-      <Field label="NAME" name="name" values={values} errors={errors} onChange={change} />
-      <Field label="EMAIL" name="email" values={values} errors={errors} onChange={change} />
+
+    <div className="manga-field">
+      <label htmlFor="manga-name">YOUR NAME</label>
+      <input
+        id="manga-name"
+        name="name"
+        type="text"
+        autoComplete="name"
+        placeholder="e.g. John Doe"
+        value={values.name}
+        onChange={change}
+        aria-invalid={Boolean(errors.name)}
+        aria-describedby={errors.name ? 'manga-name-error' : undefined}
+      />
+      {errors.name && <span id="manga-name-error">{errors.name}</span>}
     </div>
-    <Field label="SUBJECT" name="subject" values={values} errors={errors} onChange={change} />
-    <Field label="MESSAGE" name="message" values={values} errors={errors} onChange={change} textarea />
-    <button type="submit" className="ink-button red-button" disabled={status === 'sending'}>
-      {status === 'sending' ? 'SENDING...' : <>SEND MESSAGE <span>→</span></>}
+
+    <div className="manga-field">
+      <label htmlFor="manga-email">YOUR EMAIL</label>
+      <input
+        id="manga-email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="e.g. john@example.com"
+        value={values.email}
+        onChange={change}
+        aria-invalid={Boolean(errors.email)}
+        aria-describedby={errors.email ? 'manga-email-error' : undefined}
+      />
+      {errors.email && <span id="manga-email-error">{errors.email}</span>}
+    </div>
+
+    <div className="manga-field">
+      <label htmlFor="manga-message">YOUR MESSAGE</label>
+      <textarea
+        id="manga-message"
+        name="message"
+        rows="5"
+        placeholder="What would you like to build or discuss?"
+        value={values.message}
+        onChange={change}
+        aria-invalid={Boolean(errors.message)}
+        aria-describedby={errors.message ? 'manga-message-error' : undefined}
+      />
+      {errors.message && <span id="manga-message-error">{errors.message}</span>}
+    </div>
+
+    <button type="submit" className="ink-button red-button contact-submit-btn" disabled={status === 'sending'}>
+      {status === 'sending' ? 'SENDING...' : <>▷ SEND MESSAGE</>}
     </button>
     {status === 'success' && <p className="form-message" role="status">MESSAGE SENT — THANK YOU FOR REACHING OUT.</p>}
     {status === 'error' && <p className="form-message error" role="alert">MESSAGE COULD NOT BE SENT. <a href={`mailto:${profile.email}`}>EMAIL ME DIRECTLY.</a></p>}

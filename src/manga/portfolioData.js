@@ -3,7 +3,7 @@ const publicImage = (name) => `${process.env.PUBLIC_URL}/${name}`;
 export const profile = {
   name: 'Domingo E. Ancog Jr.',
   shortName: 'Domingo',
-  role: 'Web & System Developer',
+  role: 'Web Developer',
   email: 'domingo.ancog42@gmail.com',
   github: 'https://github.com/Domingoancog42',
   githubLabel: 'github.com/Domingoancog42',

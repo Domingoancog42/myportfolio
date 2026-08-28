@@ -11,41 +11,64 @@ export const AboutSection = () => (
   <Section id={SECTION_IDS.about} tinted>
     <SectionTitle
       id={`${SECTION_IDS.about}-title`}
-      title="How I work and what I care about"
+      title="About Me"
     />
 
-    <div className={styles.layout}>
-      <Reveal className={styles.narrative}>
-        {about.paragraphs.map((paragraph) => (
-          <p key={paragraph.slice(0, 32)} className={styles.paragraph}>
-            {paragraph}
-          </p>
-        ))}
+    {/* --- Hero row: image + intro text --- */}
+    <div className={styles.heroRow}>
+      <Reveal className={styles.imageWrapper}>
+        <div className={styles.imageFrame}>
+          <div className={styles.imageAccent} aria-hidden="true" />
+          <img
+            src="/domingo-ancog-jr.png"
+            alt="Domingo Ancog Jr."
+            className={styles.photo}
+            loading="lazy"
+          />
+          <div className={styles.imageBorder} aria-hidden="true" />
+        </div>
 
-        <h3 className={styles.subheading}>Areas of interest</h3>
-        <ul className={styles.interests}>
-          {about.interests.map((interest) => (
-            <li key={interest} className={styles.interest}>
-              <Icon name="check" size={15} className={styles.check} />
-              <span>{interest}</span>
-            </li>
-          ))}
-        </ul>
+        {/* Name badge below the photo */}
+        <div className={styles.nameBadge}>
+          <span className={styles.badgeName}>Domingo Ancog Jr.</span>
+          <span className={styles.badgeRole}>Software Developer</span>
+        </div>
       </Reveal>
 
-      <Reveal className={styles.facts} delay={80}>
-        <h3 className={styles.factsTitle}>At a glance</h3>
-        <dl className={styles.factList}>
+      <Reveal className={styles.introContent} delay={60}>
+        <div className={styles.introCard}>
+          <div className={styles.introCardAccent} aria-hidden="true" />
+          {about.paragraphs.map((paragraph) => (
+            <p key={paragraph.slice(0, 32)} className={styles.paragraph}>
+              {paragraph}
+            </p>
+          ))}
+        </div>
+
+        {/* Quick facts in a compact grid */}
+        <div className={styles.quickFacts}>
           {about.facts.map((fact) => (
-            <div key={fact.label} className={styles.fact}>
-              <dt className={styles.factLabel}>{fact.label}</dt>
-              <dd className={styles.factValue}>{fact.value}</dd>
+            <div key={fact.label} className={styles.quickFact}>
+              <dt className={styles.quickFactLabel}>{fact.label}</dt>
+              <dd className={styles.quickFactValue}>{fact.value}</dd>
             </div>
           ))}
-        </dl>
+        </div>
       </Reveal>
     </div>
 
+    {/* --- Interests row --- */}
+    <Reveal className={styles.interestsSection} delay={120}>
+      <h3 className={styles.subheading}>Areas of Interest</h3>
+      <ul className={styles.interests}>
+        {about.interests.map((interest) => (
+          <li key={interest} className={styles.interest}>
+            <span className={styles.interestDot} aria-hidden="true" />
+            <span>{interest}</span>
+          </li>
+        ))}
+      </ul>
+    </Reveal>
   </Section>
 );
 

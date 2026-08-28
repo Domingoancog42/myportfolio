@@ -6,7 +6,7 @@
 export const about = {
   /** Rendered as separate paragraphs, in order. */
   paragraphs: [
-    'I am a software developer focused on web applications. Most of my work sits between a ' +
+    'I am a 4th year IT student from PHINMA Cagayan de Oro College focused on web and system applications. Most of my work sits between a ' +
       'React interface and a relational database — building the screens people actually use, the ' +
       'endpoints behind them, and the schema underneath.',
     'I like problems where the requirements are still fuzzy and the job is partly to figure out ' +

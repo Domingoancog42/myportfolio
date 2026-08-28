@@ -1,55 +1,204 @@
 /* ==========================================================================
-   01 — Profile
+   01 — About Section — Professional Layout
    ========================================================================== */
 
-.layout {
+/* --------------------------------------------------------------------------
+   Hero Row — Image + Introduction side by side
+   -------------------------------------------------------------------------- */
+
+.heroRow {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-10);
+  align-items: start;
 }
 
-/* Narrative on seven columns, facts on four, one empty column between them.
-   The empty column is doing real work: without it the two blocks read as a
-   single justified spread rather than body copy with a marginal note. */
 @media (min-width: 900px) {
-  .layout {
-    grid-template-columns: repeat(12, 1fr);
-    gap: var(--space-8);
+  .heroRow {
+    grid-template-columns: 320px 1fr;
+    gap: var(--space-12);
     align-items: start;
   }
+}
 
-  .narrative {
-    grid-column: 1 / span 7;
+@media (min-width: 1100px) {
+  .heroRow {
+    grid-template-columns: 360px 1fr;
+    gap: var(--space-16);
   }
+}
 
-  .facts {
-    grid-column: 9 / span 4;
-    /* Sticks alongside the narrative while it scrolls past — the marginal
-       note stays with the passage it annotates. */
+/* --------------------------------------------------------------------------
+   Image Presentation
+   -------------------------------------------------------------------------- */
+
+.imageWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+@media (min-width: 900px) {
+  .imageWrapper {
     position: sticky;
     top: calc(var(--nav-height) + var(--space-8));
   }
 }
 
+.imageFrame {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+@media (min-width: 1100px) {
+  .imageFrame {
+    max-width: 360px;
+  }
+}
+
+/* Accent decorative element behind the image */
+.imageAccent {
+  position: absolute;
+  inset: -6px;
+  border-radius: calc(var(--radius-lg) + 4px);
+  background: linear-gradient(
+    145deg,
+    var(--accent) 0%,
+    transparent 50%,
+    var(--accent-soft) 100%
+  );
+  opacity: 0.6;
+  z-index: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.imageFrame:hover .imageAccent {
+  opacity: 1;
+}
+
+.photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius-lg);
+  filter: grayscale(0.15) contrast(1.04);
+  transition: filter var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.imageFrame:hover .photo {
+  filter: grayscale(0) contrast(1);
+  transform: scale(1.015);
+}
+
+/* Subtle inner border overlay */
+.imageBorder {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  pointer-events: none;
+  transition: border-color var(--duration) var(--ease-out);
+}
+
+.imageFrame:hover .imageBorder {
+  border-color: var(--accent-line);
+}
+
 /* --------------------------------------------------------------------------
-   Narrative
+   Name Badge
    -------------------------------------------------------------------------- */
+
+.nameBadge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.badgeName {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 24, 'SOFT' 20, 'WONK' 0;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  color: var(--foreground-strong);
+  letter-spacing: var(--tracking-tight);
+}
+
+.badgeRole {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Intro Content
+   -------------------------------------------------------------------------- */
+
+.introContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Card wrapper for paragraphs — subtle elevated card */
+.introCard {
+  position: relative;
+  padding: var(--space-8);
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  transition: border-color var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.introCard:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Accent top-line on card */
+.introCardAccent {
+  position: absolute;
+  top: 0;
+  left: var(--space-8);
+  right: var(--space-8);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent-soft) 100%
+  );
+  border-radius: 0 0 var(--radius-full) var(--radius-full);
+}
 
 .paragraph {
   max-width: var(--measure);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
   font-size: var(--text-lg);
   line-height: var(--leading-relaxed);
   color: var(--secondary);
   font-variant-numeric: oldstyle-nums;
 }
 
+.paragraph:last-child {
+  margin-bottom: 0;
+}
+
 /*
- * A drop cap on the opening paragraph.
- *
- * Three lines deep, set in the display face at a high optical size. This is
- * the single most "printed" thing on the page, and it only works on the first
- * paragraph — hence `:first-child` rather than a class, so it cannot be
- * accidentally applied twice.
+ * Drop cap on the opening paragraph.
  */
 .paragraph:first-child::first-letter {
   float: left;
@@ -59,11 +208,74 @@
   font-size: 3.6em;
   line-height: 0.78;
   font-weight: 400;
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   Quick Facts — compact definition grid
+   -------------------------------------------------------------------------- */
+
+.quickFacts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+}
+
+@media (max-width: 480px) {
+  .quickFacts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.quickFact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  transition: border-color var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+.quickFact:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+
+.quickFactLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.quickFactValue {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 20, 'SOFT' 30, 'WONK' 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
   color: var(--foreground-strong);
 }
 
+/* --------------------------------------------------------------------------
+   Interests Section
+   -------------------------------------------------------------------------- */
+
+.interestsSection {
+  margin-top: var(--space-12);
+  padding-top: var(--space-10);
+  border-top: 1px solid var(--border);
+}
+
 .subheading {
-  margin: var(--space-10) 0 var(--space-5);
+  margin: 0 0 var(--space-6);
   font-family: var(--font-mono);
   font-variation-settings: normal;
   font-size: var(--text-2xs);
@@ -75,85 +287,46 @@
 
 .interests {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 0;
-  max-width: var(--measure);
 }
 
-/* Rows separated by hairlines, like a table of contents. The last rule is kept
-   so the list closes properly against whatever follows. */
 .interest {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) 0;
+  padding: var(--space-4) var(--space-3);
   border-bottom: 1px solid var(--border);
   font-size: var(--text-base);
   color: var(--secondary);
+  transition: color var(--duration) var(--ease-out),
+    background var(--duration) var(--ease-out);
 }
 
-.check {
-  flex: none;
-  color: var(--accent);
-  /* Nudged to sit on the text baseline rather than the line box. */
-  transform: translateY(2px);
-}
-
-/* --------------------------------------------------------------------------
-   At a glance
-   -------------------------------------------------------------------------- */
-
-.facts {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border-strong);
-}
-
-.factsTitle {
-  margin-bottom: var(--space-6);
-  font-family: var(--font-mono);
-  font-variation-settings: normal;
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-widest);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.factList {
-  display: grid;
-  gap: var(--space-5);
-  margin: 0;
-}
-
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.factLabel {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.factValue {
-  margin: 0;
-  font-family: var(--font-display);
-  font-variation-settings: 'opsz' 20, 'SOFT' 30, 'WONK' 0;
-  font-size: var(--text-lg);
-  line-height: 1.3;
+.interest:hover {
   color: var(--foreground-strong);
+  background: var(--accent-soft);
+}
+
+/* Accent dot bullet */
+.interestDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  opacity: 0.6;
+  transition: opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+.interest:hover .interestDot {
+  opacity: 1;
+  transform: scale(1.4);
 }
 
 /* --------------------------------------------------------------------------
-   Development philosophy
-
-   Four numbered notes across the foot of the section. Numbered with a CSS
-   counter rather than hard-coded markup, so reordering the data in
-   data/about.js renumbers them.
+   Development philosophy (preserved for backward compatibility)
    -------------------------------------------------------------------------- */
 
 .principlesHeading {
@@ -196,8 +369,6 @@
   padding-top: var(--space-6);
 }
 
-/* The number is set as a large, pale figure the text sits under — a marginal
-   numeral rather than a badge. */
 .principle::before {
   content: counter(principle, decimal-leading-zero);
   font-family: var(--font-mono);
