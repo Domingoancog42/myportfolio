@@ -3,7 +3,7 @@ const publicImage = (name) => `${process.env.PUBLIC_URL}/${name}`;
 export const profile = {
   name: 'Domingo E. Ancog Jr.',
   shortName: 'Domingo',
-  role: 'Web Developer',
+  role: 'Fullstack Developer',
   email: 'domingo.ancog42@gmail.com',
   github: 'https://github.com/Domingoancog42',
   githubLabel: 'github.com/Domingoancog42',
@@ -11,7 +11,7 @@ export const profile = {
   linkedinLabel: 'www.linkedin.com/in/domingo-ancog-999b72389',
   facebook: 'https://www.facebook.com/Domingo.ancog.42',
   instagram: 'https://www.instagram.com/dzong_21/',
-  location: 'Philippines',
+  location: 'Cagayan de Oro City, Philippines',
   resume: `${process.env.PUBLIC_URL}/ANCOG.pdf`,
 };
 

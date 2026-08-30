@@ -1,0 +1,285 @@
+.scrollSection {
+  position: relative;
+  height: 430vh;
+  border-block: 3px solid var(--manga-ink);
+  background: var(--manga-ink);
+}
+
+.stickyScene {
+  --key-size: clamp(2.8rem, 5.5vw, 4.4rem);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--manga-white);
+  background:
+    linear-gradient(108deg, rgba(217, 4, 41, .1), transparent 26% 74%, rgba(255, 254, 250, .05)),
+    var(--manga-ink);
+  perspective: 1200px;
+  cursor: var(--cursor-hand);
+}
+
+.stickyScene::before,
+.stickyScene::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stickyScene::before {
+  inset: 0;
+  opacity: .08;
+  background-image:
+    linear-gradient(rgba(255, 254, 250, .35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 254, 250, .24) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.stickyScene::after {
+  inset: 6% 4%;
+  border: 1px solid rgba(255, 254, 250, .16);
+  box-shadow: inset 0 0 0 8px rgba(17, 17, 17, .38);
+}
+
+.halftoneField {
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  opacity: .24;
+  background-image: radial-gradient(circle, rgba(255, 254, 250, .6) 1px, transparent 1.4px);
+  background-size: 9px 9px;
+  -webkit-mask-image: linear-gradient(112deg, #000 0, transparent 32%, transparent 67%, #000 100%);
+  mask-image: linear-gradient(112deg, #000 0, transparent 32%, transparent 67%, #000 100%);
+  will-change: transform;
+}
+
+.speedLines {
+  position: absolute;
+  z-index: -1;
+  inset: -42%;
+  opacity: .13;
+  background: repeating-conic-gradient(
+    from 2deg at 50% 50%,
+    rgba(255, 254, 250, .8) 0 .35deg,
+    transparent .45deg 7.5deg
+  );
+  will-change: transform;
+}
+
+.sceneHeader {
+  position: absolute;
+  z-index: 5;
+  top: clamp(92px, 12vh, 126px);
+  left: clamp(25px, 6vw, 88px);
+  max-width: min(76vw, 720px);
+}
+
+.sceneHeader h2,
+.sceneFooter p,
+.subtitle {
+  font: 800 clamp(.55rem, .85vw, .68rem)/1 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.sceneHeader h2 {
+  margin: 0;
+  color: #ff3857;
+}
+
+.camera,
+.wordLayer,
+.impactLayer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.camera {
+  z-index: 3;
+  will-change: transform;
+}
+
+.wordLayer { pointer-events: none; }
+
+.keycapAnchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  transform-style: preserve-3d;
+}
+
+.keycapMotion {
+  position: absolute;
+  top: calc(var(--key-size) * -.5);
+  left: calc(var(--key-size) * -.5);
+  display: block;
+  width: var(--key-size);
+  height: var(--key-size);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.keycap {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: clamp(2px, .25vw, 3px) solid #111;
+  border-radius: clamp(8px, 1vw, 13px);
+  color: var(--manga-ink);
+  background: linear-gradient(145deg, #fffefa 0 18%, #e8e4da 72%, #cbc5b8 100%);
+  box-shadow:
+    0 clamp(7px, 1vw, 12px) 0 #918b80,
+    0 clamp(13px, 1.8vw, 22px) clamp(18px, 2.6vw, 34px) rgba(0, 0, 0, .48),
+    inset 0 2px 2px rgba(255, 255, 255, .95),
+    inset 0 -4px 7px rgba(17, 17, 17, .17);
+  transform-style: preserve-3d;
+}
+
+.keycap::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border: 1px solid rgba(17, 17, 17, .24);
+  border-radius: 22%;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .7), transparent 55%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .75);
+}
+
+.keycapAccent {
+  color: var(--manga-white);
+  border-color: #050505;
+  background: linear-gradient(145deg, #f22949, var(--manga-red) 65%, #970019);
+  box-shadow:
+    0 clamp(7px, 1vw, 12px) 0 #710014,
+    0 clamp(13px, 1.8vw, 22px) clamp(18px, 2.6vw, 34px) rgba(0, 0, 0, .56),
+    inset 0 2px 2px rgba(255, 255, 255, .3),
+    inset 0 -4px 7px rgba(17, 17, 17, .25);
+}
+
+.keycapAccent::before { border-color: rgba(255, 255, 255, .26); }
+
+.keycapLegend {
+  position: relative;
+  z-index: 1;
+  font: 900 clamp(1.05rem, 2.5vw, 2rem)/1 var(--font-mono);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+  transform: translateZ(8px);
+}
+
+.keycapAccent .keycapLegend { text-shadow: 0 2px 0 rgba(17, 17, 17, .35); }
+
+.impactLayer {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.impactWord {
+  position: absolute;
+  display: block;
+  width: 92vw;
+  color: var(--manga-white);
+  max-width: 92vw;
+  font: 900 clamp(4rem, 14vw, 11rem)/.72 var(--font-display);
+  letter-spacing: -.07em;
+  text-align: center;
+  text-shadow: 8px 8px 0 rgba(217, 4, 41, .72);
+  transform: rotate(-7deg);
+  text-wrap: balance;
+}
+
+.sceneFooter {
+  position: absolute;
+  z-index: 5;
+  right: clamp(25px, 6vw, 88px);
+  bottom: clamp(44px, 7vh, 76px);
+  left: clamp(25px, 6vw, 88px);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.sceneFooter p {
+  margin: 0;
+  color: #aaa69e;
+}
+
+.sceneFooter p span {
+  display: inline-block;
+  margin-left: 8px;
+  color: #ff3857;
+}
+
+.sceneFooter .subtitle {
+  color: var(--manga-white);
+  text-align: right;
+}
+
+.progressRail {
+  position: absolute;
+  z-index: 6;
+  top: 16%;
+  right: clamp(12px, 2.2vw, 34px);
+  bottom: 16%;
+  width: 2px;
+  background: rgba(255, 254, 250, .18);
+}
+
+.progressRail span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--manga-red);
+  transform-origin: top;
+  box-shadow: 0 0 12px rgba(217, 4, 41, .65);
+}
+
+@media (max-width: 950px) {
+  .scrollSection { height: 380vh; }
+
+  .stickyScene {
+    --key-size: clamp(2.35rem, 6vw, 3rem);
+    min-height: 560px;
+  }
+
+  .sceneHeader {
+    top: 86px;
+    max-width: calc(100% - 62px);
+  }
+
+  .impactWord { font-size: clamp(3.6rem, 18vw, 7rem); }
+  .sceneFooter { align-items: start; flex-direction: column; gap: 11px; }
+  .sceneFooter .subtitle { text-align: left; }
+  .progressRail { right: 12px; }
+  .halftoneField { opacity: .17; }
+  .speedLines { opacity: .09; }
+}
+
+@media (max-width: 720px) {
+  .stickyScene { --key-size: clamp(2.35rem, 11vw, 3rem); }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .stickyScene { min-height: 460px; }
+  .sceneHeader { top: 82px; }
+  .sceneFooter { bottom: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollSection { height: 260vh; }
+  .halftoneField,
+  .speedLines,
+  .camera,
+  .keycapMotion { will-change: auto; }
+}

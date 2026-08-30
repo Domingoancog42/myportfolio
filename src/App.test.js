@@ -6,7 +6,7 @@ test('renders the manga portfolio and its primary navigation', () => {
 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/DOMINGO/i);
   expect(screen.getByRole('navigation', { name: /primary navigation/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: /selected pages from the build log/i })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /built projects/i })).toBeInTheDocument();
 });
 
 test('renders a plain background with no decorative background layer', () => {
@@ -19,13 +19,23 @@ test('renders a plain background with no decorative background layer', () => {
   expect(container.querySelector('.manga-brush-stroke')).toBeInTheDocument();
 });
 
+test('renders the reversible keycap build sequence', () => {
+  const { container } = render(<App />);
+
+  expect(screen.getByRole('heading', { name: '01 / SPECIALIZATIONS' })).toBeInTheDocument();
+  expect(screen.queryByText(/SPECIALIZED IN.*WEB DEVELOPMENT.*DATABASE/i)).not.toBeInTheDocument();
+  expect(container.querySelector('[data-scroll-driven="true"]')).toBeInTheDocument();
+  expect(container.querySelectorAll('[data-keycap-word]')).toHaveLength(5);
+  expect(container.querySelectorAll('[data-keycap]')).toHaveLength(57);
+});
+
 test('shows the supplied HRIS, Shopping List, and Game Development projects', () => {
-  render(<App />);
+  const { container } = render(<App />);
 
   expect(screen.getAllByText('HRIS Management System').length).toBeGreaterThan(0);
   expect(screen.getByText('Shopping List Application')).toBeInTheDocument();
   expect(screen.getByText('Game Development Project')).toBeInTheDocument();
-  expect(screen.getByText('FEATURED PROJECT · #001')).toBeInTheDocument();
+  expect(container.querySelector('.featured-spread')).not.toBeInTheDocument();
   expect(screen.getByText('Employee Attendance Payroll System')).toBeInTheDocument();
   expect(screen.queryByText('Photo Booth Application')).not.toBeInTheDocument();
   expect(screen.queryByText('Future Project')).not.toBeInTheDocument();
@@ -42,45 +52,27 @@ test('opens the Shopping List chapter with all four images and project credits',
   expect(within(dialog).getByText(/Developer · Michael Nacaya/)).toBeInTheDocument();
 });
 
-test('shows the Certificates chapter with every certificate card', () => {
-  render(<App />);
+test('does not render a Certificates tab or page', () => {
+  const { container } = render(<App />);
 
-  expect(screen.getByRole('link', { name: /04 CERTIFICATES/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: /proof of the training behind the builds/i })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Responsive Web Design' })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Mobile App Development with Flutter' })).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /view the .* certificate/i })).toHaveLength(6);
-  expect(screen.queryByText(/THE JOURNEY/i)).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /certificates/i })).not.toBeInTheDocument();
+  expect(container.querySelector('#certificates')).not.toBeInTheDocument();
 });
 
-test('opens a certificate in the viewer with its credential details', () => {
+test('shows Domingo’s current social links', () => {
   render(<App />);
 
-  fireEvent.click(screen.getByRole('button', { name: /view the react front-end development certificate/i }));
-
-  const dialog = screen.getByRole('dialog', { name: /react front-end development/i });
-  expect(within(dialog).getByText('META-REACT-9F2K41')).toBeInTheDocument();
-  expect(within(dialog).getByText('SEPTEMBER 2024')).toBeInTheDocument();
-  expect(within(dialog).getAllByRole('link', { name: /verify credential/i }).length).toBeGreaterThan(0);
-
-  fireEvent.click(within(dialog).getByRole('button', { name: /close certificate/i }));
-  expect(screen.queryByRole('dialog', { name: /react front-end development/i })).not.toBeInTheDocument();
-});
-
-test('shows Domingo’s current contact links in the Final Chapter', () => {
-  render(<App />);
-
-  expect(screen.getByRole('link', { name: 'domingo.ancog42@gmail.com' })).toHaveAttribute('href', 'mailto:domingo.ancog42@gmail.com');
-  expect(screen.getByRole('link', { name: 'github.com/Domingoancog42' })).toHaveAttribute('href', 'https://github.com/Domingoancog42');
-  expect(screen.getByRole('link', { name: 'www.linkedin.com/in/domingo-ancog-999b72389' })).toHaveAttribute('href', 'https://www.linkedin.com/in/domingo-ancog-999b72389');
+  expect(screen.getAllByRole('link', { name: 'GitHub' })[0]).toHaveAttribute('href', 'https://github.com/Domingoancog42');
+  expect(screen.getAllByRole('link', { name: 'LinkedIn' })[0]).toHaveAttribute('href', 'https://www.linkedin.com/in/domingo-ancog-999b72389');
+  expect(screen.getAllByRole('link', { name: 'Instagram' })[0]).toHaveAttribute('href', 'https://www.instagram.com/dzong_21/');
 });
 
 test('shows AI development agents in the Developer Skill Set', () => {
   render(<App />);
 
-  expect(screen.getByRole('heading', { name: 'AI DEVELOPMENT TOOLS' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /view all skills/i }));
   ['OpenAI Codex', 'Cursor', 'Claude', 'Antigravity', 'GitHub Copilot'].forEach((tool) => {
-    expect(screen.getByText(tool)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(tool, 'i'))).toBeInTheDocument();
   });
 });
 
@@ -90,10 +82,9 @@ test('submits contact messages to the Gmail SMTP endpoint', async () => {
 
   try {
     render(<App />);
-    fireEvent.change(screen.getByLabelText('NAME'), { target: { value: 'Portfolio Visitor' } });
-    fireEvent.change(screen.getByLabelText('EMAIL'), { target: { value: 'visitor@example.com' } });
-    fireEvent.change(screen.getByLabelText('SUBJECT'), { target: { value: 'Project inquiry' } });
-    fireEvent.change(screen.getByLabelText('MESSAGE'), { target: { value: 'I would like to discuss a new project.' } });
+    fireEvent.change(screen.getByLabelText('YOUR NAME'), { target: { value: 'Portfolio Visitor' } });
+    fireEvent.change(screen.getByLabelText('YOUR EMAIL'), { target: { value: 'visitor@example.com' } });
+    fireEvent.change(screen.getByLabelText('YOUR MESSAGE'), { target: { value: 'I would like to discuss a new project.' } });
     fireEvent.click(screen.getByRole('button', { name: /send message/i }));
 
     expect(await screen.findByText(/message sent/i)).toBeInTheDocument();
@@ -105,7 +96,7 @@ test('submits contact messages to the Gmail SMTP endpoint', async () => {
     expect(JSON.parse(request.body)).toEqual(expect.objectContaining({
       name: 'Portfolio Visitor',
       email: 'visitor@example.com',
-      subject: 'Project inquiry',
+      subject: 'Portfolio Contact',
     }));
   } finally {
     global.fetch = originalFetch;

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import BrushStroke from '../components/background/BrushStroke';
 import InkSplash from '../components/background/InkSplash';
+import KeycapScene from '../components/keycaps/KeycapScene';
 import MangaLoader from './MangaLoader';
 import MangaContactForm from './MangaContactForm';
 import { abilities, profile, projects, socialLinks } from './portfolioData';
@@ -94,7 +95,7 @@ const SkillGrid = () => {
   </>;
 };
 
-const navigation = [['about', 'ABOUT', '02'], ['projects', 'PROJECTS', '03'], ['skills', 'SKILLS', '04'], ['certificates', 'CERTIFICATES', '05'], ['contact', 'CONTACT', 'F']];
+const navigation = [['about', 'ABOUT', '02'], ['projects', 'PROJECTS', '03'], ['skills', 'SKILLS', '04'], ['contact', 'CONTACT', 'F']];
 const scrollToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 const ChapterHeading = ({ eyebrow, title, note }) => (
@@ -112,21 +113,26 @@ const ProjectCredits = ({ project }) => project.role ? <dl className="project-cr
   {project.partner ? <div><dt>PARTNER</dt><dd>{project.partner.role} · {project.partner.name}</dd></div> : null}
 </dl> : null;
 
-const ProjectChapter = ({ project, index, onOpenChapter }) => <article className={`project-chapter project-${project.id} reveal-panel ${index % 2 ? 'reverse' : ''}`} data-reveal={index % 2 ? 'right' : 'left'} data-sound="CLICK!">
-  <div className="chapter-visual">
-    <img src={project.image} loading="lazy" alt={`${project.title} preview`} />
-    <div className="chapter-number"><span>PROJECT</span><b>#{project.id}</b></div>
-    <button type="button" className="chapter-view" onClick={() => onOpenChapter(project)} aria-label={`View images for ${project.title}`}>VIEW PROJECTS →</button>
-  </div>
-  <div className="chapter-copy">
-    <span className="chapter-kicker">PROJECT #{project.id}</span>
-    <h3>{project.title}</h3>
-    <p>{project.description}</p>
-    <ProjectCredits project={project} />
-    <div className="tech-list">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
-    <p className="chapter-status"><i /> STATUS: {project.status}</p>
-  </div>
-</article>;
+const ProjectChapter = ({ project, index, onOpenChapter }) => {
+  const previewImages = (project.gallery?.length
+    ? project.gallery
+    : [{ src: project.image, alt: `${project.title} preview` }]).slice(0, 3);
+
+  return <article className={`project-showcase project-${project.id} reveal-panel ${index % 2 ? 'reverse' : ''}`} data-reveal={index % 2 ? 'right' : 'left'}>
+    <div className={`project-showcase__visual preview-count-${previewImages.length}`}>
+      <div className="project-showcase__screens" aria-hidden="true">
+        {previewImages.map((image, imageIndex) => <img key={image.src} src={image.src} loading="lazy" alt="" className={`preview-${imageIndex + 1}`} />)}
+      </div>
+    </div>
+    <div className="project-showcase__copy">
+      <h3>{project.title}</h3>
+      <div className="project-showcase__tech">{project.technologies.map((technology) => <span key={technology}>{technology}</span>)}</div>
+      <p className="project-showcase__description">{project.description}</p>
+      <ProjectCredits project={project} />
+      <button type="button" className="project-showcase__button" onClick={() => onOpenChapter(project)} aria-label={`View images for ${project.title}`}>VIEW PROJECT <span aria-hidden="true">↗</span></button>
+    </div>
+  </article>;
+};
 
 const ProjectGallery = ({ project, onClose }) => {
   useEffect(() => {
@@ -165,62 +171,6 @@ const ProjectGallery = ({ project, onClose }) => {
   </div>;
 };
 
-/* Certificate art falls back to a drawn seal when the image file is absent,
-   so the section still reads correctly before real scans are dropped in. */
-const CertificateArt = ({ certificate }) => {
-  const [failed, setFailed] = useState(!certificate.image);
-
-  if (failed) return <span className="certificate-seal" aria-hidden="true">
-    <b>{certificate.issuer.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase()}</b>
-    <em>CERTIFICATE</em>
-    <small>{certificate.date}</small>
-  </span>;
-
-  return <img
-    src={certificate.image}
-    alt={`${certificate.title} certificate issued by ${certificate.issuer}`}
-    loading="lazy"
-    onError={() => setFailed(true)}
-  />;
-};
-
-const CertificateViewer = ({ certificate, onClose }) => {
-  useEffect(() => {
-    if (!certificate) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    const handleKeyDown = (event) => { if (event.key === 'Escape') onClose(); };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [certificate, onClose]);
-
-  if (!certificate) return null;
-
-  return <div className="project-gallery-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="project-gallery certificate-viewer" role="dialog" aria-modal="true" aria-labelledby={`certificate-${certificate.id}-title`}>
-      <button type="button" className="gallery-close" onClick={onClose} aria-label="Close certificate">CLOSE ×</button>
-      <header className="gallery-header">
-        <p>CERTIFICATE #{certificate.id} · {certificate.issuer}</p>
-        <h2 id={`certificate-${certificate.id}-title`}>{certificate.title}</h2>
-        <p className="gallery-description">{certificate.summary}</p>
-      </header>
-      <figure className="certificate-viewer__sheet">
-        <CertificateArt certificate={certificate} />
-      </figure>
-      <dl className="certificate-viewer__meta">
-        <div><dt>ISSUED BY</dt><dd>{certificate.issuer}</dd></div>
-        <div><dt>DATE</dt><dd>{certificate.date}</dd></div>
-        <div><dt>CREDENTIAL ID</dt><dd>{certificate.credentialId}</dd></div>
-        <div><dt>COVERED</dt><dd>{certificate.skills.join(' · ')}</dd></div>
-      </dl>
-      {certificate.url && <a className="ink-button red-button certificate-viewer__verify" href={certificate.url} target="_blank" rel="noreferrer">VERIFY CREDENTIAL <span aria-hidden="true">↗</span></a>}
-    </section>
-  </div>;
-};
-
 export const MangaPortfolio = () => {
   const [introDone, setIntroDone] = useState(() => { try { return window.sessionStorage.getItem('da-manga-intro-seen') === 'true'; } catch { return false; } });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -229,8 +179,6 @@ export const MangaPortfolio = () => {
   const [showScrollCue, setShowScrollCue] = useState(true);
   const [turning, setTurning] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
-  const [selectedCertificate, setSelectedCertificate] = useState(null);
-  const featured = useMemo(() => projects[0], []);
 
   useEffect(() => {
     const activeObserver = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) setActive(entry.target.id); }), { rootMargin: '-32% 0px -58% 0px' });
@@ -259,7 +207,9 @@ export const MangaPortfolio = () => {
     <header className="manga-nav"><a href="#home" className="manga-brand" onClick={(event) => { event.preventDefault(); goTo('home'); }}>DA <span>{'//'}</span> PORTFOLIO</a><button className="manga-menu" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-label="Toggle navigation"><span /><span /><span /></button><nav className={menuOpen ? 'manga-nav-links open' : 'manga-nav-links'} aria-label="Primary navigation">{navigation.map(([id, label]) => <a href={`#${id}`} key={id} className={active === id ? 'active' : ''} onClick={(event) => { event.preventDefault(); goTo(id); }}>{label}</a>)}</nav></header>
 
     <main id="main-content">
-      <section id="home" className="manga-hero"><div className="hero-copy"><h1>HI,<br />I'M <em>DOMINGO<br />ANCOG.</em></h1><h2>WEB<br />DEVELOPER.</h2><p className="hero-description">I build modern web applications, information systems, and digital experiences focused on functionality, usability, and clean design.</p><div className="hero-actions"><button className="ink-button red-button" onClick={() => goTo('projects')}>EXPLORE MY WORK <span>→</span></button><button className="ink-button" onClick={() => goTo('about')}>ABOUT ME</button><a className="ink-button" href={profile.resume} target="_blank" rel="noreferrer noopener">RESUME</a></div><ul className="hero-socials">{heroSocials.map((link) => <li key={link.id}><a href={link.href} target="_blank" rel="noreferrer noopener" aria-label={link.label} title={link.label}><SocialIcon id={link.id} /></a></li>)}</ul></div><div className="character-panel"><div className="speech-bubble speech-hero">“Let’s build something great.”</div><img src={`${process.env.PUBLIC_URL}/domingo.png`} alt="Animated portrait of Domingo E. Ancog Jr." width="580" height="724" /></div><p className={`continue-note${showScrollCue ? '' : ' is-hidden'}`}>SCROLL TO CONTINUE <span>↓</span></p></section>
+      <section id="home" className="manga-hero"><div className="hero-copy"><h1>HI,<br />I'M <em>DOMINGO<br />ANCOG.</em></h1><h2>FULLSTACK<br />DEVELOPER.</h2><p className="hero-description">I build modern web applications, information systems, and digital experiences focused on functionality, usability, and clean design.</p><div className="hero-actions"><button className="ink-button red-button" onClick={() => goTo('projects')}>EXPLORE MY WORK <span>→</span></button><button className="ink-button" onClick={() => goTo('about')}>ABOUT ME</button><a className="ink-button" href={profile.resume} target="_blank" rel="noreferrer noopener">DOWNLOAD RESUME</a></div><ul className="hero-socials">{heroSocials.map((link) => <li key={link.id}><a href={link.href} target="_blank" rel="noreferrer noopener" aria-label={link.label} title={link.label}><SocialIcon id={link.id} /></a></li>)}</ul></div><div className="character-panel"><div className="speech-bubble speech-hero">“Let’s build something great.”</div><img src={`${process.env.PUBLIC_URL}/domingo.png`} alt="Animated portrait of Domingo E. Ancog Jr." width="580" height="724" /></div><p className={`continue-note${showScrollCue ? '' : ' is-hidden'}`}>SCROLL TO CONTINUE <span>↓</span></p></section>
+
+      <KeycapScene />
 
       <section id="about" className="manga-section section-paper">
         <div className="section-wrap">
@@ -286,10 +236,11 @@ export const MangaPortfolio = () => {
               <article className="about-main-panel reveal-panel">
                 <p className="panel-label">ABOUT ME</p>
                 <p>I'm a 4th year IT student from PHINMA Cagayan de Oro College building web and system solutions that people can actually use. My approach connects thoughtful UI/UX with the structure behind it: solid data, clear flows, and code that is built to evolve.</p>
+                <p>I'm actively seeking an internship/OJT opportunity where I can apply what I've learned, gain hands-on industry experience, and keep developing my technical and professional skills. Based in Cagayan de Oro City, Philippines.</p>
               </article>
 
               <div className="identity-panels reveal-panel">
-                {[['ROLE', profile.role], ['LOCATION', profile.location], ['FOCUS', 'Web Applications · Information Systems · Mobile Applications'], ['STATUS', 'Available for opportunities']].map(([label, value]) => (
+                {[['ROLE', profile.role], ['LOCATION', profile.location], ['FOCUS', 'Web Applications · Information Systems · Mobile Applications'], ['STATUS', 'ALWAYS LEARNING']].map(([label, value]) => (
                   <div key={label}><span>{label}</span><strong>{value}</strong></div>
                 ))}
               </div>
@@ -301,15 +252,6 @@ export const MangaPortfolio = () => {
       <section id="projects" className="manga-section section-ink">
         <div className="section-wrap">
           <ChapterHeading eyebrow="SELECTED WORKS" title="BUILT PROJECTS" note="CODE!" />
-          <article className="featured-spread reveal-panel" data-reveal="up" data-sound="WHOOSH">
-            <div className="featured-image"><img src={featured.image} alt={`${featured.title} interface`} loading="lazy" /><span>PROJECT #001</span></div>
-            <div className="featured-copy">
-              <p>FEATURED PROJECT · #001</p>
-              <h3>{featured.title}<BrushStroke className="featured-heading-brush" /></h3>
-              <ul>{featured.features.map((feature) => <li key={feature}>› {feature}</li>)}</ul>
-              <button type="button" className="ink-button light-button" onClick={() => setSelectedProject(featured)}>VIEW PROJECTS →</button>
-            </div>
-          </article>
           <div className="project-chapters">{projects.map((project, index) => <ProjectChapter key={project.id} project={project} index={index} onOpenChapter={setSelectedProject} />)}</div>
         </div>
       </section>
@@ -318,17 +260,6 @@ export const MangaPortfolio = () => {
         <div className="section-wrap">
           <ChapterHeading eyebrow="TOOLS" title="Tools I work with." note="LEVEL UP!" />
           <SkillGrid />
-        </div>
-      </section>
-
-      <section id="certificates" className="manga-section section-gray">
-        <div className="section-wrap">
-          <ChapterHeading eyebrow="LEARNING &amp; CERTIFICATES" title="Building knowledge alongside experience." note="CERTIFIED!" />
-          <div className="ongoing-certificates-box reveal-panel">
-            <div className="ongoing-badge">STATUS: IN PROGRESS</div>
-            <h3>Certificates &amp; Certifications Ongoing</h3>
-            <p>Currently completing relevant industry certifications and training courses. Updates will be displayed here upon completion.</p>
-          </div>
         </div>
       </section>
 
@@ -364,8 +295,7 @@ export const MangaPortfolio = () => {
       </section>
     </main>
     <ProjectGallery project={selectedProject} onClose={() => setSelectedProject(null)} />
-    <CertificateViewer certificate={selectedCertificate} onClose={() => setSelectedCertificate(null)} />
-    <footer className="manga-footer"><div><b>DOMINGO E. ANCOG JR.</b><span>WEB DEVELOPER</span></div><small>© 2026 · TO BE CONTINUED...</small></footer>
+    <footer className="manga-footer"><div><b>DOMINGO E. ANCOG JR.</b><span>FULLSTACK DEVELOPER</span></div><small>© 2026 · TO BE CONTINUED...</small></footer>
     <button className={showTop ? 'return-button visible' : 'return-button'} onClick={() => goTo('home')}>↑ RETURN TO TOP</button>
   </div>;
 };
